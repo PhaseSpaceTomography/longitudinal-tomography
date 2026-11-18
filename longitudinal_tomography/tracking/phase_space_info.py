@@ -193,8 +193,8 @@ class PhaseSpaceInfo:
         jmax[:] = self.machine.nbins
         jmin[:] = np.ceil(2.0 * self.machine.synch_part_y - jmax + 0.5)
 
-        imin = np.int32(0)
-        imax = np.int32(self.machine.nbins)
+        imin = 0
+        imax = self.machine.nbins
         return jmin, jmax, imin, imax
 
     # Finding limits for creating a smaller reconstruction area.
@@ -267,6 +267,7 @@ class PhaseSpaceInfo:
         for i in range(0, self.machine.nbins):
             if jmax[i] - jmin[i] >= 0:
                 return i
+        raise EnergyBinningError('No bin with jmax - jmin >= 0 was found.')
 
     # Finding index for maximum phase for profile
     def _find_max_binned_phase(
@@ -274,6 +275,7 @@ class PhaseSpaceInfo:
         for i in range(self.machine.nbins - 1, 0, -1):
             if jmax[i] - jmin[i] >= 0:
                 return i
+        raise EnergyBinningError('No bin with jmax - jmin >= 0 was found.')
 
     # Adjustment of limits in relation to
     # 	specified input min/max index and found min/max in profile.
@@ -369,8 +371,8 @@ class PhaseSpaceInfo:
                                   self.machine.nbins,
                                   EnergyLimitsError,
                                   f'jmin and jmax out of bounds ')
-        asrt.assert_equal(self.jmin.shape, 'jmin',
-                          self.jmax.shape, ArrayLengthError,
+        asrt.assert_equal(self.jmin.shape[0], 'jmin',
+                          self.jmax.shape[0], ArrayLengthError,
                           'jmin and jmax should have the same shape')
         self._assert_jlimits_ok(self.jmin, self.jmax)
 
