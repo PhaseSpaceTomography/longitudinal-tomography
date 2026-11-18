@@ -293,7 +293,8 @@ def project(recreated: NPArray, flat_points: NPArray,
 
 
 def reconstruct(xp: NPArray, waterfall: NPArray, niter: int, nbins: int,
-                npart: int, nprof: int, verbose: bool):
+                npart: int, nprof: int,
+                verbose: bool) -> tuple[NPArray, NPArray, NPArray]:
     """Wrapper for full reconstruction in C++.
     Used in the :mod:`~longitudinal_tomography.tomography.tomography` module.
 

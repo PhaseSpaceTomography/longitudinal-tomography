@@ -10,6 +10,8 @@ from typing import TYPE_CHECKING
 from ..utils.tomo_config import GPUDev
 
 if TYPE_CHECKING:
+    from typing import Callable
+
     from cupy.typing import NDArray as CPArray
     from numpy.typing import NDArray as NPArray
 
@@ -54,7 +56,7 @@ def kick_and_drift_cuda(xp: CPArray, yp: CPArray,
                    nturns: int,
                    nparts: int,
                    ftn_out: bool,
-                   callback
+                   callback: Callable[[int, int], None] | None
                    ) -> tuple[CPArray, CPArray]:
     phi12_arr = cp.full(nturns+1, phi12)
     # Preparation end

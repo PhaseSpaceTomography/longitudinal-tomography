@@ -16,7 +16,7 @@ from .. import exceptions as expt
 from longitudinal_tomography.utils import tomo_config as conf
 
 if TYPE_CHECKING:
-    from typing import Callable
+    from typing import Callable, Sequence
 
     from numpy.typing import NDArray as NPArray
 
@@ -71,7 +71,7 @@ class Tomography(TomographyABC):
                  y_coords: NPArray = None):
         super().__init__(waterfall, x_coords, y_coords)
 
-    def run_hybrid(self, niter=20, verbose=False):
+    def run_hybrid(self, niter: int = 20, verbose: bool = False) -> NPArray:
         """Function to perform tomographic reconstruction, implemented
         as a hybrid between C++ and Python.
 
@@ -153,7 +153,9 @@ class Tomography(TomographyABC):
 
         return weight
     
-    def run_hybrid_multi(self, centers, cuts, niter=20, verbose=False):
+    def run_hybrid_multi(self, centers: Sequence[float],
+                         cuts: Sequence[Sequence[int]], niter: int = 20,
+                         verbose: bool = False) -> NPArray:
         """Function to perform tomographic reconstruction, implemented
         as a hybrid between C++ and Python.
 
@@ -361,7 +363,7 @@ class Tomography(TomographyABC):
         return self.weight
 
     def run(self, niter: int = 20, verbose: bool = False,
-            callback: Callable = None) -> NPArray:
+            callback: Callable[[int, int], None] | None = None) -> NPArray:
         """Function to perform tomographic reconstruction.
 
         Performs the full reconstruction using C++.

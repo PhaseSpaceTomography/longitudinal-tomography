@@ -12,6 +12,8 @@ from multipledispatch import dispatch
 from scipy import optimize, constants
 
 if TYPE_CHECKING:
+    from typing import Any
+
     from numpy.typing import NDArray as NPArray
 
     from ..tracking.machine import Machine
@@ -270,7 +272,7 @@ def drf_voltage_pmch(phi: float, machine: ProgramsMachine, rf_turn: int) \
           (Sequence, np.ndarray), Number)
 def rf_voltage_at_phase(phi: float, vrf1: float, vrf1dot: float, vrf2: float,
                         vrf2dot: float, h_ratio: float, phi12: float,
-                        time_at_turns: NPArray, rf_turn: int):
+                        time_at_turns: NPArray, rf_turn: int) -> float:
     """RF voltage formula without calculating the difference in E0."""
     turn_time = time_at_turns[rf_turn]
     v1 = vrft(vrf1, vrf1dot, turn_time)
@@ -281,7 +283,7 @@ def rf_voltage_at_phase(phi: float, vrf1: float, vrf1dot: float, vrf2: float,
 
 @dispatch(Number, Number, Number, Number, Number)
 def rf_voltage_at_phase(phi: float, vrf1: float, vrf2: float, h_ratio: float,
-                        phi12: float):
+                        phi12: float) -> float:
     voltage = vrf1 * np.sin(phi) + vrf2 * np.sin(h_ratio * (phi - phi12))
     return voltage
 
@@ -531,7 +533,8 @@ def phase_low_mch(phase: float, machine: MachineABC,
 
 
 def dphase_low_mch(phase: float, machine: MachineABC,
-                   bunch_phaselength: float, rf_turn: int, *args) -> float:
+                   bunch_phaselength: float, rf_turn: int,
+                   *args: Any) -> float:
     """Calculates derivative of the phase_low function.
     The function is needed for estimation of x-coordinate
     of synchronous particle.

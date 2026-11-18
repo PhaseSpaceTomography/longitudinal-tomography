@@ -198,7 +198,7 @@ class PhaseSpaceInfo:
         return jmin, jmax, imin, imax
 
     # Finding limits for creating a smaller reconstruction area.
-    def _limits_track_rec_area(self, dEbin) \
+    def _limits_track_rec_area(self, dEbin: float) \
             -> tuple[NPArray, NPArray, int, int]:
         jmax = np.zeros(self.machine.nbins)
         jmin = np.copy(jmax)
@@ -222,7 +222,7 @@ class PhaseSpaceInfo:
     # Function for finding maximum energy (j max) for each bin in the profile.
     # The assumption mad in the program is that jmin and jmax are mirrored.
     def _find_max_binned_energy(self, phases: NPArray, turn: int,
-                                dEbin: float):
+                                dEbin: float) -> NPArray:
 
         energy = 0.0
         jmax_low = np.zeros(self.machine.nbins + 1)

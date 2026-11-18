@@ -58,7 +58,8 @@ class Tracking(ParticleTracker):
         super().__init__(machine)
 
     def track(self, recprof: int, init_distr: tuple[float, float] = None,
-              callback: Callable = None, deltaturn: int = 0) \
+              callback: Callable[[int, int], None] | None = None,
+              deltaturn: int = 0) \
             -> tuple[NPArray, NPArray]:
         """Primary function for tracking particles.
 
@@ -456,7 +457,7 @@ class Tracking(ParticleTracker):
     # Needed for tracking using self-fields.
     # TODO: removed njit, reimplement in C in the future
     @staticmethod
-    def _calc_xp_sf(dphi: NPArray, phi0: NPArray, xorigin: int, h_num,
+    def _calc_xp_sf(dphi: NPArray, phi0: NPArray, xorigin: int, h_num: int,
                     omega_rev0: NPArray, dtbin: int, phiwrap: float) \
             -> NPArray:
         temp_xp = (dphi + phi0 - xorigin * h_num * omega_rev0 * dtbin)

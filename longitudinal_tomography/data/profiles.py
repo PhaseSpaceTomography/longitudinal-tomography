@@ -16,6 +16,8 @@ if TYPE_CHECKING:
     from typing import Callable
     from collections.abc import Sequence
 
+    from ..tracking.machine_base import MachineABC
+
     from numpy.typing import NDArray as NPArray
 
 log = logging.getLogger(__name__)
@@ -79,8 +81,8 @@ class Profiles:
         Maximum number of bins to cover an integer number of rf periods.
     """
 
-    def __init__(self, machine, sampling_time, waterfall,
-                 profile_charge=None):
+    def __init__(self, machine: MachineABC, sampling_time: float,
+                 waterfall: NPArray, profile_charge: float | None = None):
         self.machine = machine
         self.sampling_time = sampling_time
 
@@ -127,7 +129,7 @@ class Profiles:
         return self._waterfall
 
     @waterfall.setter
-    def waterfall(self, new_waterfall):
+    def waterfall(self, new_waterfall: NPArray):
         log.info('Loading waterfall...')
 
         if not hasattr(new_waterfall, '__iter__'):

@@ -199,7 +199,7 @@ class MachineABC(ABC):
 
     def __init__(self, dturns: int, mean_orbit_rad: float, bending_rad: float,
                  trans_gamma: float, rest_energy: float,
-                 n_profiles: int, n_bins: int, dtbin: float, **kwargs):
+                 n_profiles: int, n_bins: int, dtbin: float, **kwargs: Any):
         processed_kwargs = self._process_kwargs(_machine_base_defaults, kwargs)
 
         self.dturns: int = dturns
@@ -293,7 +293,8 @@ class MachineABC(ABC):
 
     # Function for asserting input dictionary for machine creator
     @classmethod
-    def _process_kwargs(cls, defaults: dict[str, Any], kwargs) -> dict:
+    def _process_kwargs(cls, defaults: dict[str, Any],
+                        kwargs: dict[str, Any]) -> dict:
         use_params = {}
 
         for key in defaults:

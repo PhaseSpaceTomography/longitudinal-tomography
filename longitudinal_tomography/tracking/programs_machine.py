@@ -16,6 +16,8 @@ from .. import assertions as asrt
 from .. import exceptions as ex
 
 if TYPE_CHECKING:
+    from typing import Any
+
     from numpy.typing import NDArray as NPArray
 
 log = logging.getLogger(__name__)
@@ -74,7 +76,7 @@ class ProgramsMachine(MachineABC):
                  t_ref: float,
                  phase_function: NPArray = None,
                  vat_now: bool = True,
-                 **kwargs):
+                 **kwargs: Any):
         asrt.assert_inrange(len(harmonics), 'harmonics', 1, 2,
                             ex.ArrayLengthError,
                             'Only 1 or 2 harmonics accepted.')
@@ -279,7 +281,8 @@ class ProgramsMachine(MachineABC):
             raise ValueError('Could not find synchronous phase for supplied '
                              'parameters.')
 
-    def _interpolate_momentum(self, time: NPArray, momentum: NPArray):
+    def _interpolate_momentum(self, time: NPArray,
+                              momentum: NPArray) -> tuple[NPArray, NPArray]:
         """
         Interpolates momentum at each turn. The interpolated time array is
         then used to interpolating voltage and phase programs.

@@ -219,11 +219,12 @@ def _make_phase_space(xp: Iterable[float], yp: Iterable[float],
     return libtomo.make_phase_space(xp, yp, weights, nbins)
 
 
-def calc_baseline_ftn(*args):
+def calc_baseline_ftn(waterfall: NPArray, ref_prof: int,
+                      percent: float = 0.05) -> float:
     # warn('This function has moved to '
     #      'longitudinal_tomography.compat.fortran.')
     from longitudinal_tomography.compat.fortran import calc_baseline
-    return calc_baseline(*args)
+    return calc_baseline(waterfall, ref_prof, percent)
 
 
 def density_to_macro(tRange: Iterable[float], ERange: Iterable[float],

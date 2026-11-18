@@ -15,7 +15,7 @@ from .. import exceptions as expt
 from ..cpp_routines import libtomo
 
 if TYPE_CHECKING:
-    from typing import Callable
+    from typing import Callable, Sequence
 
     from numpy.typing import NDArray as NPArray
 
@@ -238,7 +238,7 @@ class TomographyABC(ABC):
         return waterfall
 
     # Calculates discrepancy for the whole waterfall
-    def _discrepancy(self, diff_waterfall: NPArray):
+    def _discrepancy(self, diff_waterfall: NPArray) -> float:
         return np.sqrt(
             np.sum(diff_waterfall ** 2) / (self.nbins * self.nprofs))
 
@@ -263,7 +263,8 @@ class TomographyABC(ABC):
         ppb[ppb == 0] = 1
         return np.max(ppb) / ppb
 
-    def _reciprocal_particles_multi(self, centers) -> NPArray:
+    def _reciprocal_particles_multi(self,
+                                    centers: Sequence[float]) -> NPArray:
 
         ppb = np.zeros((self.nprofs, self.nbins))
         # for c in centers:
@@ -293,5 +294,5 @@ class TomographyABC(ABC):
 
     @abstractmethod
     def run(self, niter: int = 20, verbose: bool = False,
-            callback: Callable = None) -> NPArray:
+            callback: Callable[[int, int], None] | None = None) -> NPArray:
         pass
