@@ -23,7 +23,7 @@ if TYPE_CHECKING:
     from typing import Iterable, Sequence
 
     from numpy import float64
-    from numpy.typing import NDArray as NPArray
+    from numpy.typing import ArrayLike, NDArray as NPArray
 
     FloatArr = NPArray[float64]
 
@@ -32,7 +32,7 @@ __all__ = ['rebin', 'fit_synch_part_x', 'phase_space']
 log = logging.getLogger(__name__)
 
 
-def rebin(waterfall: Iterable[float], rbn: int, dtbin: float | None = None,
+def rebin(waterfall: ArrayLike, rbn: int, dtbin: float | None = None,
           synch_part_x: float | None = None) \
         -> tuple[FloatArr, float, float] | tuple[FloatArr, float]:
     """
@@ -49,7 +49,7 @@ def rebin(waterfall: Iterable[float], rbn: int, dtbin: float | None = None,
 
     Parameters
     ----------
-    waterfall: Iterable[float]
+    waterfall: ArrayLike
         2D array of raw-data shaped as waterfall. Shape: (nprofiles, nbins).
     rbn: int
         Rebinning factor.
@@ -146,10 +146,15 @@ def phase_space(tomo: TomographyABC, machine: MachineABC,
     InputError: Exception
         phase_space function requires automatic phase space generation
         to have been used.
+    CoordinateError: Exception
+        The x- or y-coordinates of `tomo` are None.
     """
     if machine.dEbin is None:
         raise expt.InputError("""phase_space function requires automatic
                               phase space generation to have been used""")
+
+    if tomo.xp is None or tomo.yp is None:
+        raise expt.CoordinateError('x- and y-coordinates must be provided.')
 
     return phase_space_from_coordinates(tomo.xp[:, reconstr_idx],
                                         tomo.yp[:, reconstr_idx],

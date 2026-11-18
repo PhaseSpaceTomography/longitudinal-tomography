@@ -225,7 +225,7 @@ class MachineABC(ABC):
             self.max_dt = n_bins * dtbin
 
         self.demax: float = processed_kwargs['demax']
-        self.phi12: float | NPArray = processed_kwargs['phi12']
+        self.phi12: float | NPArray | None = processed_kwargs['phi12']
         self.h_ratio: float = processed_kwargs['h_ratio']
         self.h_num: int = processed_kwargs['h_num']
         self.q: float = processed_kwargs['charge']
@@ -250,20 +250,20 @@ class MachineABC(ABC):
 
         # initialise attributes for later use
         # values at turns
-        self.phi0: NPArray = None
-        self.eta0: NPArray = None
-        self.drift_coef: NPArray = None
-        self.deltaE0: NPArray = None
-        self.beta0: NPArray = None
-        self.e0: NPArray = None
-        self.omega_rev0: NPArray = None
-        self.time_at_turn: NPArray = None
-        self.vrf1_at_turn: NPArray = None
-        self.vrf2_at_turn: NPArray = None
+        self.phi0: NPArray
+        self.eta0: NPArray
+        self.drift_coef: NPArray
+        self.deltaE0: NPArray
+        self.beta0: NPArray
+        self.e0: NPArray
+        self.omega_rev0: NPArray
+        self.time_at_turn: NPArray
+        self.vrf1_at_turn: NPArray
+        self.vrf2_at_turn: NPArray
 
         # Used as flag for checking if particles particle tracking
         # has been done
-        self.dEbin: float = None
+        self.dEbin: float | None = None
 
     @property
     def nbins(self) -> int:

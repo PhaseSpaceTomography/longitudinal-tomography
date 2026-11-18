@@ -105,10 +105,10 @@ class ProgramsMachine(MachineABC):
         self.t_ref = t_ref
 
         # init variables
-        self.momentum_function: NPArray = None
-        self.bdot: NPArray = None
-        self.n_turns: int = None
-        self.i0: int = None
+        self.momentum_function: NPArray
+        self.bdot: NPArray
+        self.n_turns: int
+        self.i0: int
 
         if vat_now:
             self.values_at_turns()

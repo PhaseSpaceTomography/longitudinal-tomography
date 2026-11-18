@@ -49,10 +49,10 @@ class PhaseSpaceInfo:
 
     def __init__(self, machine: Machine):
         self.machine = machine
-        self.jmin = None
-        self.jmax = None
-        self.imin = None
-        self.imax = None
+        self.jmin: NPArray
+        self.jmax: NPArray
+        self.imin: int
+        self.imax: int
         self.dEbin = None
         self.xorigin = None
 
@@ -302,6 +302,10 @@ class PhaseSpaceInfo:
 
     # Returns an array of phases for a given turn
     def _calculate_phases(self, turn: int) -> NPArray:
+        if self.xorigin is None:
+            raise EnergyBinningError(
+                'xorigin must be calculated in order to find phases.')
+
         indarr = np.arange(self.machine.nbins + 1)
         phases = ((self.xorigin + indarr)
                   * self.machine.dtbin
@@ -313,6 +317,8 @@ class PhaseSpaceInfo:
     def _trajectoryheight(self, phi: NPArray, phi_known: float,
                           delta_e_known: float, turn: int) -> float:
         machine = self.machine
+        if machine.phi12 is None:
+            raise ValueError('phi12 has not been set.')
         if isinstance(machine.phi12, np.ndarray):
             phi12 = machine.phi12[turn]
         else:

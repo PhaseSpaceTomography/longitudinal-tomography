@@ -64,8 +64,8 @@ class Particles(object):
         self.jmin = None
         self.jmax = None
 
-        self._dphi = None
-        self._denergy = None
+        self._dphi: NPArray
+        self._denergy: NPArray
 
     @property
     def coordinates_dphi_denergy(self) -> tuple[NPArray, NPArray]:
@@ -261,7 +261,7 @@ def filter_lost(xp: NPArray, yp: NPArray, img_width: int) \
 
     """
     nr_lost_pts = 0
-    
+
     # Find all particles outside of image width
     invalid_pts = conf.argwhere(conf.logical_or(xp >= img_width, xp < 0))
 

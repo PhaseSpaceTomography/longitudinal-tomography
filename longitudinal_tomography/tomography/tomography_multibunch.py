@@ -109,7 +109,7 @@ class Tomography(TomographyABC):
         """
         log.warning('TomographyCpp.run_hybrid() '
                     'may be removed in future updates!')
-        if self.xp is None:
+        if self.xp is None or self.nparts is None:
             raise expt.CoordinateError(
                 'x-coordinates has value None, and must be provided')
 
@@ -276,7 +276,7 @@ class Tomography(TomographyABC):
         CoordinateError: Exception
             X-coordinates is None
         """
-        if self.xp is None:
+        if self.xp is None or self.nparts is None:
             raise expt.CoordinateError(
                 'x-coordinates has value None, and must be provided')
 

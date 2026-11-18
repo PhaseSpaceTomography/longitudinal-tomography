@@ -20,17 +20,15 @@ from .. import assertions as asrt
 from ..tracking.machine_base import MachineABC
 
 if TYPE_CHECKING:
-    from typing import Iterable
-
     from numpy import float64
-    from numpy.typing import NDArray as NPArray
+    from numpy.typing import ArrayLike, NDArray as NPArray
 
     FloatArr = NPArray[float64]
 
 log = logging.getLogger(__name__)
 
 
-def rebin(waterfall: Iterable[float], rbn: int, dtbin: float | None = None,
+def rebin(waterfall: ArrayLike, rbn: int, dtbin: float | None = None,
           synch_part_x: float | None = None) \
                                       -> (tuple[FloatArr, float, float]
                                           | tuple[FloatArr, float]):

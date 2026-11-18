@@ -194,6 +194,8 @@ def rf_voltage(phi: arr_or_float, v1: arr_or_float, v2: arr_or_float,
 
 def rf_voltage_mch(phi: float, machine: Machine, rf_turn: int) -> float:
     """Objective function used in phi0 Newton optimization"""
+    if machine.phi12 is None:
+        raise ValueError('phi12 has not been set.')
     turn_time = machine.time_at_turn[rf_turn]
     v1 = vrft(machine.vrf1, machine.vrf1dot, turn_time)
     v2 = vrft(machine.vrf2, machine.vrf2dot, turn_time)
@@ -206,6 +208,8 @@ def rf_voltage_mch(phi: float, machine: Machine, rf_turn: int) -> float:
 def rf_voltage_pmch(phi: float, machine: ProgramsMachine, rf_turn: int) \
         -> float:
     """Objective function used in phi0 Newton optimization"""
+    if machine.phi12 is None:
+        raise ValueError('phi12 has not been set.')
     v1 = machine.vrf1_at_turn[rf_turn]
     v2 = machine.vrf2_at_turn[rf_turn]
     bdot = machine.bdot[rf_turn]
@@ -248,6 +252,8 @@ def drf_voltage(phi: float, v1: arr_or_float, v2: arr_or_float,
 
 def drf_voltage_mch(phi: float, machine: Machine, rf_turn: int) -> float:
     """Objective function used in phi0 Newton optimization"""
+    if machine.phi12 is None:
+        raise ValueError('phi12 has not been set.')
     turn_time = machine.time_at_turn[rf_turn]
     v1 = vrft(machine.vrf1, machine.vrf1dot, turn_time)
     v2 = vrft(machine.vrf2, machine.vrf2dot, turn_time)
@@ -261,6 +267,8 @@ def drf_voltage_mch(phi: float, machine: Machine, rf_turn: int) -> float:
 def drf_voltage_pmch(phi: float, machine: ProgramsMachine, rf_turn: int) \
         -> float:
     """Objective function used in phi0 Newton optimization"""
+    if machine.phi12 is None:
+        raise ValueError('phi12 has not been set.')
     v1 = machine.vrf1_at_turn[rf_turn]
     v2 = machine.vrf2_at_turn[rf_turn]
     phi12 = machine.phi12[rf_turn]
@@ -526,6 +534,8 @@ def phase_low_mch(phase: float, machine: MachineABC,
     rf_turn: int
         At which RF turn the calculation should happen.
     """
+    if machine.phi12 is None:
+        raise ValueError('phi12 has not been set.')
 
     return phase_low(phase, bunch_phaselength, machine.vrf1_at_turn,
                      machine.vrf2_at_turn, machine.phi0, machine.h_ratio,
@@ -552,6 +562,8 @@ def dphase_low_mch(phase: float, machine: MachineABC,
     args: None
         Not used, arg needed for implementation of Newton-Raphson root finder.
     """
+    if machine.phi12 is None:
+        raise ValueError('phi12 has not been set.')
     return dphase_low(phase, bunch_phaselength, machine.vrf1_at_turn,
                       machine.vrf2_at_turn, machine.h_ratio,
                       machine.phi12, rf_turn)

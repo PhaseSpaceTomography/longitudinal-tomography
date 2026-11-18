@@ -132,7 +132,7 @@ def foot_tangent_fit(y: NPArray, dx: float = 1) -> tuple[float, float]:
 
 
 # TODO: What's this for?
-def foot_tangent_fit_density(y: Iterable[float], x: Iterable[float],
+def foot_tangent_fit_density(y: Sequence[float], x: Sequence[float],
                              level: float = 0.15) -> float:
 
     if not (0 < level < 1):
@@ -496,7 +496,7 @@ def density_vs_emittance(tomomachine: MachineABC, tomo_image: NPArray,
 def tomo_weight_clipping(tomomachine: MachineABC, time_array: NPArray,
                          dE_array: NPArray, map_tomo_x: NPArray,
                          map_tomo_y: NPArray,
-                         weight_tomo: Iterable[float], emittance_target: float,
+                         weight_tomo: Sequence[float], emittance_target: float,
                          n_points_amplitude: int=100,
                          idx_frame: int | None=None)\
                                         -> tuple[FloatArr, FloatArr, IntArray]:
@@ -515,7 +515,7 @@ def tomo_weight_clipping(tomomachine: MachineABC, time_array: NPArray,
         TODO: DESCRIPTION.
     map_tomo_y : np.ndarray
         TODO: DESCRIPTION.
-    weight_tomo : Iterable[float]
+    weight_tomo : Sequence[float]
         TODO: DESCRIPTION.
     emittance_target : float
         TODO: DESCRIPTION.
