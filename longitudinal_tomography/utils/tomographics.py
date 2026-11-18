@@ -182,7 +182,7 @@ def _residue_urf_length(urf_level: float,
 
 
 def matched_area_calc(tomomachine: MachineABC, bunch_length: float,
-                      idx_frame: int=None) -> float:
+                      idx_frame: int | None=None) -> float:
     """
     Compute the matched area for a given bunch length at the specified
     profile number.
@@ -348,7 +348,8 @@ def rms_params(tomo_image: Iterable[float], dt: float, dE: float)\
 
 def density_vs_emittance(tomomachine: MachineABC, tomo_image: Iterable[float],
                          time_array: Iterable[float], dE_array: Iterable[float],
-                         n_points_amplitude: int=100, idx_frame: int=None)\
+                         n_points_amplitude: int=100,
+                         idx_frame: int | None=None)\
                                    -> tuple[float, float, float, float, float]:
     """
     TODO: Good description?
@@ -496,7 +497,8 @@ def tomo_weight_clipping(tomomachine: MachineABC, time_array: Iterable[float],
                          dE_array: Iterable[float], map_tomo_x: Iterable[float],
                          map_tomo_y: Iterable[float],
                          weight_tomo: Iterable[float], emittance_target: float,
-                         n_points_amplitude: int=100, idx_frame: int=None)\
+                         n_points_amplitude: int=100,
+                         idx_frame: int | None=None)\
                                         -> tuple[FloatArr, FloatArr, IntArray]:
     """
 

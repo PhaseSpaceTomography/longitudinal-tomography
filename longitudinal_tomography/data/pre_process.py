@@ -30,8 +30,8 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 
-def rebin(waterfall: Iterable[float], rbn: int, dtbin: float = None,
-          synch_part_x: float = None) \
+def rebin(waterfall: Iterable[float], rbn: int, dtbin: float | None = None,
+          synch_part_x: float | None = None) \
                                       -> (tuple[FloatArr, float, float]
                                           | tuple[FloatArr, float]):
     """
@@ -190,7 +190,7 @@ def fit_synch_part_x(profiles: Profiles) -> tuple[NPArray, float, float]:
 
 
 #TODO: Confirm return types
-def get_cuts(waterfall: Iterable[float], threshold: int = None,
+def get_cuts(waterfall: Iterable[float], threshold: int | None = None,
              margin: int = 20) -> tuple[int, int]:
 
     if isinstance(waterfall, tuple) or isinstance(waterfall, list):
@@ -268,8 +268,10 @@ def cut_waterfall(waterfall: Iterable[float], cut_left: int,
 
 
 #TODO: Confirm return flexibility, make it clearer with @typing.overload?
-def filter_profiles(waterfall: Iterable[float], xp: Iterable[float] = None,
-                    yp: Iterable[float] = None, rec_prof: int = None) \
+def filter_profiles(waterfall: Iterable[float],
+                    xp: Iterable[float] | None = None,
+                    yp: Iterable[float] | None = None,
+                    rec_prof: int | None = None) \
                                     -> (FloatArr
                                         | tuple[FloatArr, FloatArr]
                                         | tuple[FloatArr, FloatArr, FloatArr]

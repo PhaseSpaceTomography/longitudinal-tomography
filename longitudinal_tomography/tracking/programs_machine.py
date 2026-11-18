@@ -74,7 +74,7 @@ class ProgramsMachine(MachineABC):
                  nbins: int,
                  dtbin: float,
                  t_ref: float,
-                 phase_function: NPArray = None,
+                 phase_function: NPArray | None = None,
                  vat_now: bool = True,
                  **kwargs: Any):
         asrt.assert_inrange(len(harmonics), 'harmonics', 1, 2,

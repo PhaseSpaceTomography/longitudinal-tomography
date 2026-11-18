@@ -123,7 +123,7 @@ def create_phase_space_image(
 # --------------------------------------------------------------- #
 
 def show(image: NPArray, diff: NPArray, rec_prof: NPArray,
-         figure: MplFigure = None):
+         figure: MplFigure | None = None):
     """Nice presentation of reconstruction.
 
     Parameters

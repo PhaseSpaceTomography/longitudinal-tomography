@@ -32,8 +32,8 @@ __all__ = ['rebin', 'fit_synch_part_x', 'phase_space']
 log = logging.getLogger(__name__)
 
 
-def rebin(waterfall: Iterable[float], rbn: int, dtbin: float = None,
-          synch_part_x: float = None) \
+def rebin(waterfall: Iterable[float], rbn: int, dtbin: float | None = None,
+          synch_part_x: float | None = None) \
         -> tuple[FloatArr, float, float] | tuple[FloatArr, float]:
     """
     Rebin waterfall from shape (P, X) to (P, Y).

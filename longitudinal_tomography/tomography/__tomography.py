@@ -59,7 +59,8 @@ class TomographyABC(ABC):
     """
 
     def __init__(self, waterfall: NPArray,
-                 x_coords: NPArray = None, y_coords: NPArray = None):
+                 x_coords: NPArray | None = None,
+                 y_coords: NPArray | None = None):
         waterfall = conf.cast(waterfall)
         self._waterfall = self._normalize_profiles(waterfall.clip(0.0))
 

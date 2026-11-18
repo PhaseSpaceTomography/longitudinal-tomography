@@ -67,8 +67,8 @@ class Tomography(TomographyABC):
         of the reconstruction process.
     """
 
-    def __init__(self, waterfall: NPArray, x_coords: NPArray = None,
-                 y_coords: NPArray = None):
+    def __init__(self, waterfall: NPArray, x_coords: NPArray | None = None,
+                 y_coords: NPArray | None = None):
         super().__init__(waterfall, x_coords, y_coords)
 
     def run_hybrid(self, niter: int = 20, verbose: bool = False) -> NPArray:

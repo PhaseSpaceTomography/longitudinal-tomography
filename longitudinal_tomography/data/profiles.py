@@ -163,8 +163,8 @@ class Profiles:
                                / (constants.e
                                   * self.machine.pickup_sensitivity))
 
-    def calc_self_fields(self, filtered_profiles: NPArray = None,
-                         in_filter: Callable = None):
+    def calc_self_fields(self, filtered_profiles: NPArray | None = None,
+                         in_filter: Callable | None = None):
         """Calculate self-fields based on filtered profiles.
         If filtered profiles are not provided by the user,
         standard filter (savitzky-golay smoothing filter) is used.

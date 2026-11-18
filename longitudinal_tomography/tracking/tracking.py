@@ -57,7 +57,8 @@ class Tracking(ParticleTracker):
     def __init__(self, machine: MachineABC):
         super().__init__(machine)
 
-    def track(self, recprof: int, init_distr: tuple[float, float] = None,
+    def track(self, recprof: int,
+              init_distr: tuple[float, float] | None = None,
               callback: Callable[[int, int], None] | None = None,
               deltaturn: int = 0) \
             -> tuple[NPArray, NPArray]:

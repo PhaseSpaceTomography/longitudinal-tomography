@@ -97,7 +97,7 @@ def txt_input_to_machine(input_array: str | list) \
 
 def raw_data_to_profiles(waterfall: NPArray, machine: MachineABC, rbn: int,
                          sampling_time: float,
-                         synch_part_x: float = None) -> Profiles:
+                         synch_part_x: float | None = None) -> Profiles:
     """Converts from waterfall of untreated data, to waterfall
     ready for for tomography. The input waterfall is copied, and the
     treated waterfall is saved to a profiles object.

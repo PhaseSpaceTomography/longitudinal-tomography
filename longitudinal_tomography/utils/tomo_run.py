@@ -23,8 +23,8 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 
-def run(input: str, reconstruct_profile: bool = None,
-        output_dir: str = None, tomoscope: bool = False,
+def run(input: str, reconstruct_profile: bool | None = None,
+        output_dir: str | None = None, tomoscope: bool = False,
         plot: bool = False) \
         -> tuple[NPArray, NPArray, NPArray]:
     """Function to perform full reconstruction based on the original

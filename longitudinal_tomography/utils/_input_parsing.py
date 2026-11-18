@@ -288,7 +288,7 @@ def split_input(read_input: Sequence) -> tuple[list, NPArray]:
 
 def raw_data_to_profiles(waterfall: NPArray, machine: MachineABC,
                          rbn: int, sampling_time: float,
-                         synch_part_x: float = None) -> Profiles:
+                         synch_part_x: float | None = None) -> Profiles:
     """Subtract the baseline from a waterfall, rebin it, and store it
     in a Profiles object. The machine's dtbin and synch_part_x are
     updated by the rebinning."""

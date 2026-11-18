@@ -36,8 +36,8 @@ def read_input_file(input_file_path: str) -> tuple[MachineABC, NPArray]:
     return profiles.machine, profiles.waterfall
 
 
-def track(machine: MachineABC, reconstruction_idx: int = None,
-          callback: Callable = None) \
+def track(machine: MachineABC, reconstruction_idx: int | None = None,
+          callback: Callable | None = None) \
         -> tuple[NPArray, NPArray]:
 
     tracker = Tracking(machine)
@@ -51,7 +51,7 @@ def track(machine: MachineABC, reconstruction_idx: int = None,
 
 
 def tomogram(waterfall: NPArray, xp: NPArray, yp: NPArray,
-             n_iter: int, callback: Callable = None) \
+             n_iter: int, callback: Callable | None = None) \
         -> Tomography:
 
     tomo = tomography.Tomography(waterfall, xp, yp)
