@@ -20,7 +20,7 @@ if TYPE_CHECKING:
     from ..tracking.machine_base import MachineABC
     from ..tomography.__tomography import TomographyABC
 
-    from typing import Iterable
+    from typing import Iterable, Sequence
 
     from numpy import float64
     from numpy.typing import NDArray as NPArray
@@ -227,8 +227,8 @@ def calc_baseline_ftn(waterfall: NPArray, ref_prof: int,
     return calc_baseline(waterfall, ref_prof, percent)
 
 
-def density_to_macro(tRange: Iterable[float], ERange: Iterable[float],
-                     density: Iterable[float], n_macro: int,
+def density_to_macro(tRange: Sequence[float], ERange: Sequence[float],
+                     density: NPArray, n_macro: int,
                      threshold: float = 1E-5) -> tuple[FloatArr, FloatArr]:
     """
     Takes a time range, energy range and density function and converts it to
@@ -238,10 +238,10 @@ def density_to_macro(tRange: Iterable[float], ERange: Iterable[float],
 
     Parameters
     ----------
-    t_range : np.ndarray
-        1D array of the center times for each time bin.
-    E_range : np.ndarray
-        1D array of the center energies for each energy bin.
+    tRange : Sequence[float]
+        1D sequence of the center times for each time bin.
+    ERange : Sequence[float]
+        1D sequence of the center energies for each energy bin.
     density : np.ndarray
         2D array of bin weights in phase space.
     n_macro: int

@@ -190,7 +190,7 @@ def fit_synch_part_x(profiles: Profiles) -> tuple[NPArray, float, float]:
 
 
 #TODO: Confirm return types
-def get_cuts(waterfall: Iterable[float], threshold: int | None = None,
+def get_cuts(waterfall: NPArray, threshold: int | None = None,
              margin: int = 20) -> tuple[int, int]:
 
     if isinstance(waterfall, tuple) or isinstance(waterfall, list):
@@ -222,7 +222,7 @@ def get_cuts(waterfall: Iterable[float], threshold: int | None = None,
     return int(cut_left), int(cut_right)
 
 
-def cut_waterfall(waterfall: Iterable[float], cut_left: int,
+def cut_waterfall(waterfall: NPArray, cut_left: int,
                   cut_right: int) -> FloatArr:
     """
     Cut a waterfall array of shape (n_profiles, n_bins) to shape
@@ -268,9 +268,9 @@ def cut_waterfall(waterfall: Iterable[float], cut_left: int,
 
 
 #TODO: Confirm return flexibility, make it clearer with @typing.overload?
-def filter_profiles(waterfall: Iterable[float],
-                    xp: Iterable[float] | None = None,
-                    yp: Iterable[float] | None = None,
+def filter_profiles(waterfall: NPArray,
+                    xp: NPArray | None = None,
+                    yp: NPArray | None = None,
                     rec_prof: int | None = None) \
                                     -> (FloatArr
                                         | tuple[FloatArr, FloatArr]

@@ -263,7 +263,7 @@ def rms_dpp(energy_proj: NPArray, energy_bins: NPArray,
     return rms_dpp(energy_std, energy, mass)
 
 
-def _std_from_histogram(histogram: Iterable[float], bins: Iterable[float])\
+def _std_from_histogram(histogram: NPArray, bins: NPArray)\
                                                                       -> float:
     """
     Calculates the standard deviation of a given histogram and the bin values

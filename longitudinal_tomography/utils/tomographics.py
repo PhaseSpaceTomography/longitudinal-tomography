@@ -22,7 +22,7 @@ from typing import TYPE_CHECKING
 from .. import exceptions as exc
 
 if TYPE_CHECKING:
-    from typing import Iterable
+    from typing import Iterable, Sequence
     from numpy import float64, int32
     from numpy.typing import NDArray as NPArray
     from ..tracking.machine_base import MachineABC
@@ -31,7 +31,7 @@ if TYPE_CHECKING:
     IntArray = NPArray[int32]
 
 
-def foot_tangent_fit_dq(x: Iterable[float], y: Iterable[float],
+def foot_tangent_fit_dq(x: Sequence[float], y: NPArray,
                         t_rf: float, apply_filter: bool=True)\
                                                         -> tuple[float, float]:
     """
@@ -39,9 +39,9 @@ def foot_tangent_fit_dq(x: Iterable[float], y: Iterable[float],
 
     Parameters
     ----------
-    x : Iterable[float]
+    x : Sequence[float]
         The x-coordinates of the profile.
-    y : Iterable[float]
+    y : np.ndarray
         The y-coordinates of the profile.
     t_rf : float
         The RF period.
@@ -95,13 +95,13 @@ def foot_tangent_fit_dq(x: Iterable[float], y: Iterable[float],
                                       +" one RF period")
 
 
-def foot_tangent_fit(y: Iterable[float], dx: float = 1) -> tuple[float, float]:
+def foot_tangent_fit(y: NPArray, dx: float = 1) -> tuple[float, float]:
     """
     Compute the foot tangent fit
 
     Parameters
     ----------
-    y : Iterable[float]
+    y : np.ndarray
         The bunch profile to be fitted.
     dx : float, optional
         The bin width of the profile. The default is 1.
@@ -156,7 +156,7 @@ def foot_tangent_fit_density(y: Iterable[float], x: Iterable[float],
     return foot_density
 
 
-def _urf_length_at_level(phi_array: Iterable[float], urf: Iterable[float],
+def _urf_length_at_level(phi_array: NPArray, urf: NPArray,
                          phi_0: float, urf_level: float)\
                                                  -> tuple[float, float, float]:
 
@@ -253,7 +253,7 @@ def matched_area_calc(tomomachine: MachineABC, bunch_length: float,
     return matched_area
 
 
-def _cumulative_density_calc(tomo_image: Iterable[float], dt: float,
+def _cumulative_density_calc(tomo_image: NPArray, dt: float,
                              dE: float) -> tuple[NPArray]:
 
     cumulative_density = np.cumsum(-np.sort(-tomo_image.flatten()))
@@ -304,14 +304,14 @@ def emittance_density_calc(tomo_image: Iterable[float], dt: float,
     return emittance
 
 
-def rms_params(tomo_image: Iterable[float], dt: float, dE: float)\
+def rms_params(tomo_image: NPArray, dt: float, dE: float)\
                                    -> tuple[float, float, float, float, float]:
     """
     Compute the RMS emittance, mean dt, RMS dt, mean dE and RMS dE
 
     Parameters
     ----------
-    tomo_image : Iterable[float]
+    tomo_image : np.ndarray
         The 2-array containing the phase space distribution.
     # TODO: Confirm units
     dt : float
@@ -346,8 +346,8 @@ def rms_params(tomo_image: Iterable[float], dt: float, dE: float)\
     return rmsemittance, mean_dt, sigma_dt, mean_dE, sigma_dE
 
 
-def density_vs_emittance(tomomachine: MachineABC, tomo_image: Iterable[float],
-                         time_array: Iterable[float], dE_array: Iterable[float],
+def density_vs_emittance(tomomachine: MachineABC, tomo_image: NPArray,
+                         time_array: NPArray, dE_array: NPArray,
                          n_points_amplitude: int=100,
                          idx_frame: int | None=None)\
                                    -> tuple[float, float, float, float, float]:
@@ -358,11 +358,11 @@ def density_vs_emittance(tomomachine: MachineABC, tomo_image: Iterable[float],
     ----------
     tomomachine : MachineABC
         The machine object used for the reconstruction.
-    tomo_image : Iterable[float]
+    tomo_image : np.ndarray
         The 2-array defining the phase space distribution.
-    time_array : Iterable[float]
+    time_array : np.ndarray
         The time axis of the phase space.
-    dE_array : Iterable[float]
+    dE_array : np.ndarray
         The energy axis of the phase space.
     n_points_amplitude : int, optional
         TODO: DESCRIPTION. The default is 100.
@@ -493,9 +493,9 @@ def density_vs_emittance(tomomachine: MachineABC, tomo_image: Iterable[float],
             local_density_max_final, summed_density_final)
 
 
-def tomo_weight_clipping(tomomachine: MachineABC, time_array: Iterable[float],
-                         dE_array: Iterable[float], map_tomo_x: Iterable[float],
-                         map_tomo_y: Iterable[float],
+def tomo_weight_clipping(tomomachine: MachineABC, time_array: NPArray,
+                         dE_array: NPArray, map_tomo_x: NPArray,
+                         map_tomo_y: NPArray,
                          weight_tomo: Iterable[float], emittance_target: float,
                          n_points_amplitude: int=100,
                          idx_frame: int | None=None)\
@@ -507,13 +507,13 @@ def tomo_weight_clipping(tomomachine: MachineABC, time_array: Iterable[float],
     ----------
     tomomachine : MachineABC
         The machine object used for the reconstruction.
-    time_array : Iterable[float]
+    time_array : np.ndarray
         The time axis of the phase space.
-    dE_array : Iterable[float]
+    dE_array : np.ndarray
         The energy axis of the phase space.
-    map_tomo_x : Iterable[float]
+    map_tomo_x : np.ndarray
         TODO: DESCRIPTION.
-    map_tomo_y : Iterable[float]
+    map_tomo_y : np.ndarray
         TODO: DESCRIPTION.
     weight_tomo : Iterable[float]
         TODO: DESCRIPTION.
