@@ -14,7 +14,7 @@ from ..utils import physics
 
 if TYPE_CHECKING:
     from numpy.typing import NDArray as NPArray
-    from .machine import Machine
+    from .machine_base import MachineABC
 
 
 class PhaseSpaceInfo:
@@ -23,12 +23,12 @@ class PhaseSpaceInfo:
 
     Parameters
     ----------
-    machine: Machine
+    machine: MachineABC
         Object containing machine parameters and settings.
 
     Attributes
     ----------
-    machine: Machine
+    machine: MachineABC
         Object containing machine parameters and settings.
     jmin: ndarray
         1D array of integers holding the minimum energy for each phase
@@ -47,7 +47,7 @@ class PhaseSpaceInfo:
         of the reconstructed phase space coordinate system.
     """
 
-    def __init__(self, machine: Machine):
+    def __init__(self, machine: MachineABC):
         self.machine = machine
         self.jmin: NPArray
         self.jmax: NPArray
@@ -63,7 +63,7 @@ class PhaseSpaceInfo:
         The area within the limits of i and j will be the phase space
         reconstruction area. This is where the particles will be populated.
         By setting the `full_pp_flag` in the provided
-        :class:`~longitudinal_tomography.tracking.machine.Machine`
+        :class:`~longitudinal_tomography.tracking.machine_base.MachineABC`
         object to True, the reconstruction area will be set to all of the
         phase space image.
 

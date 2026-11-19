@@ -25,7 +25,7 @@ if TYPE_CHECKING:
     from typing import Iterable, Sequence
     from numpy import float64, int32
     from numpy.typing import NDArray as NPArray
-    from ..tracking.machine_base import MachineABC
+    from ..tracking.machine import Machine
 
     FloatArr = NPArray[float64]
     IntArray = NPArray[int32]
@@ -181,7 +181,7 @@ def _residue_urf_length(urf_level: float,
     return residue
 
 
-def matched_area_calc(tomomachine: MachineABC, bunch_length: float,
+def matched_area_calc(tomomachine: Machine, bunch_length: float,
                       idx_frame: int | None=None) -> float:
     """
     Compute the matched area for a given bunch length at the specified
@@ -189,7 +189,7 @@ def matched_area_calc(tomomachine: MachineABC, bunch_length: float,
 
     Parameters
     ----------
-    tomomachine : MachineABC
+    tomomachine : Machine
         The machine object used for the reconstruction.
     bunch_length : float
         #TODO: Confirm length unit
@@ -346,7 +346,7 @@ def rms_params(tomo_image: NPArray, dt: float, dE: float)\
     return rmsemittance, mean_dt, sigma_dt, mean_dE, sigma_dE
 
 
-def density_vs_emittance(tomomachine: MachineABC, tomo_image: NPArray,
+def density_vs_emittance(tomomachine: Machine, tomo_image: NPArray,
                          time_array: NPArray, dE_array: NPArray,
                          n_points_amplitude: int=100,
                          idx_frame: int | None=None)\
@@ -356,7 +356,7 @@ def density_vs_emittance(tomomachine: MachineABC, tomo_image: NPArray,
 
     Parameters
     ----------
-    tomomachine : MachineABC
+    tomomachine : Machine
         The machine object used for the reconstruction.
     tomo_image : np.ndarray
         The 2-array defining the phase space distribution.
@@ -493,7 +493,7 @@ def density_vs_emittance(tomomachine: MachineABC, tomo_image: NPArray,
             local_density_max_final, summed_density_final)
 
 
-def tomo_weight_clipping(tomomachine: MachineABC, time_array: NPArray,
+def tomo_weight_clipping(tomomachine: Machine, time_array: NPArray,
                          dE_array: NPArray, map_tomo_x: NPArray,
                          map_tomo_y: NPArray,
                          weight_tomo: Sequence[float], emittance_target: float,
@@ -505,7 +505,7 @@ def tomo_weight_clipping(tomomachine: MachineABC, time_array: NPArray,
 
     Parameters
     ----------
-    tomomachine : MachineABC
+    tomomachine : Machine
         The machine object used for the reconstruction.
     time_array : np.ndarray
         The time axis of the phase space.
