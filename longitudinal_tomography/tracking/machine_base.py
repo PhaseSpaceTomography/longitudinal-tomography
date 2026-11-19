@@ -5,13 +5,18 @@
 from __future__ import annotations
 from abc import ABC, abstractmethod
 import logging
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Generic, TypeVar
+
+import numpy as np
 
 if TYPE_CHECKING:
     from typing import Any
     from numpy.typing import NDArray as NPArray
 
 log = logging.getLogger(__name__)
+
+# Type of `bdot` and `phi12`: a float for a constant, an array per turn
+ArrOrFloat = TypeVar('ArrOrFloat', float, np.ndarray)
 
 _machine_base_defaults = {
     'demax': -1.E6,
@@ -38,7 +43,7 @@ _machine_base_defaults = {
 }
 
 
-class MachineABC(ABC):
+class MachineABC(ABC, Generic[ArrOrFloat]):
     """Class holding machine and reconstruction parameters.
 
     ** NB: This is an abstract base class providing a skeleton for different
@@ -225,7 +230,7 @@ class MachineABC(ABC):
             self.max_dt = n_bins * dtbin
 
         self.demax: float = processed_kwargs['demax']
-        self.phi12: float | NPArray | None = processed_kwargs['phi12']
+        self.phi12: ArrOrFloat | None = processed_kwargs['phi12']
         self.h_ratio: float = processed_kwargs['h_ratio']
         self.h_num: int = processed_kwargs['h_num']
         self.q: float = processed_kwargs['charge']
@@ -260,6 +265,7 @@ class MachineABC(ABC):
         self.time_at_turn: NPArray
         self.vrf1_at_turn: NPArray
         self.vrf2_at_turn: NPArray
+        self.bdot: ArrOrFloat
 
         # Used as flag for checking if particles particle tracking
         # has been done

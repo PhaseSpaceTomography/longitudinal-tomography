@@ -12,10 +12,8 @@ from .. import assertions as asrt
 from numbers import Number
 
 if TYPE_CHECKING:
-    from typing import Iterable
-
     from numpy import float64
-    from numpy.typing import NDArray as NPArray
+    from numpy.typing import ArrayLike, NDArray as NPArray
 
     FloatArr = NPArray[float64]
 
@@ -25,8 +23,8 @@ __all__ = ['post_process', 'rms_dpp', 'emittance_rms',
 m_p = cont.value('proton mass energy equivalent in MeV') * 1e6
 
 
-def post_process(phase_space: Iterable[float], t_bins: Iterable[float],
-                 e_bins: Iterable[float], energy: float, mass: float = m_p) \
+def post_process(phase_space: ArrayLike, t_bins: ArrayLike,
+                 e_bins: ArrayLike, energy: float, mass: float = m_p) \
                                 -> dict[str, float | FloatArr]:
     """
     Convenience function that provides an all-on-one post-processing method.
@@ -58,6 +56,10 @@ def post_process(phase_space: Iterable[float], t_bins: Iterable[float],
         Where k/v pair is one beam quality measure
 
     """
+
+    phase_space = np.asarray(phase_space)
+    t_bins = np.asarray(t_bins)
+    e_bins = np.asarray(e_bins)
 
     time_proj = phase_space.sum(1)
     energy_proj = phase_space.sum(0)
@@ -126,8 +128,8 @@ def emittance_rms(sigma_t: float | NPArray,
     return np.pi * sigma_t * sigma_e
 
 
-def emittance_90(phase_space: Iterable[float], t_bins: Iterable[float],
-                 e_bins: Iterable[float]) -> float:
+def emittance_90(phase_space: ArrayLike, t_bins: ArrayLike,
+                 e_bins: ArrayLike) -> float:
     """
     Convenience function to calculate the 90% emittance that calls
     the emittance_fractional function.
@@ -147,7 +149,8 @@ def emittance_90(phase_space: Iterable[float], t_bins: Iterable[float],
         The 90% emittance of the passed phase space
 
     """
-    return emittance_fractional(phase_space, t_bins, e_bins, fraction=90)
+    return emittance_fractional(np.asarray(phase_space), np.asarray(t_bins),
+                                np.asarray(e_bins), fraction=90)
 
 
 @dispatch(np.ndarray, np.ndarray, np.ndarray, fraction=float)

@@ -241,7 +241,7 @@ class Tomography(TomographyABC):
     def run(self, centers: Sequence[int], cutleft: Sequence[int],
             cutright: Sequence[int],
             niter: int = 20, verbose: bool = False,
-            callback: Callable[[int, int], None] | None = None) -> NPArray:
+            callback: Callable[[int, int], None] | None = None):
         """Function to perform tomographic reconstruction.
 
         Performs the full reconstruction using C++.

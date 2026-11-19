@@ -29,7 +29,7 @@ _machine_opts_def = {
 }
 
 
-class Machine(MachineABC):
+class Machine(MachineABC[float]):
     """Class holding machine and reconstruction parameters.
 
     This class holds machine parameters and information about the measurements.

@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 
-class ProgramsMachine(MachineABC):
+class ProgramsMachine(MachineABC[np.ndarray]):
     """
     An alternative variant of the Machine class that is intended to be used
     with precomputed voltage, momentum, and phase programs.
@@ -106,7 +106,6 @@ class ProgramsMachine(MachineABC):
 
         # init variables
         self.momentum_function: NPArray
-        self.bdot: NPArray
         self.n_turns: int
         self.i0: int
 

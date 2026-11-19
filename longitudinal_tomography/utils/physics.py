@@ -5,7 +5,7 @@
 from __future__ import annotations
 from numbers import Number
 from collections.abc import Sequence
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, overload
 
 import numpy as np
 from multipledispatch import dispatch
@@ -96,6 +96,14 @@ def rfvolt_rf1(phi: float, v1: float, bdot: float, radius: float,
             * bending_rad * bdot * q_sign)
 
 
+@overload
+def drfvolt_rf1(phi: float, v1: float) -> float: ...
+
+
+@overload
+def drfvolt_rf1(phi: arr_or_float, v1: arr_or_float) -> arr_or_float: ...
+
+
 def drfvolt_rf1(phi: arr_or_float, v1: arr_or_float) -> arr_or_float:
     """Calculates derivative of RF voltage1 seen by particle.
     Needed by the Newton root finder to calculate phi0.
@@ -145,8 +153,21 @@ def rfvolt_rf1_pmch(phi: float, machine: ProgramsMachine, rf_turn: int) \
 def drfvolt_rf1_pmch(phi: float, machine: ProgramsMachine, rf_turn: int) \
         -> float:
     """Objective function used in phi0 Newton optimization"""
-    v1 = machine.vrf1_at_turn[rf_turn]
+    v1 = float(machine.vrf1_at_turn[rf_turn])
     return drfvolt_rf1(phi, v1)
+
+
+@overload
+def rf_voltage(phi: float, v1: float, v2: float, bdot: float,
+               h_ratio: float, phi12: float, radius: float,
+               bending_rad: float, charge: float) -> float: ...
+
+
+@overload
+def rf_voltage(phi: arr_or_float, v1: arr_or_float, v2: arr_or_float,
+               bdot: arr_or_float, h_ratio: float, phi12: arr_or_float,
+               radius: float, bending_rad: float, charge: float) \
+        -> arr_or_float: ...
 
 
 def rf_voltage(phi: arr_or_float, v1: arr_or_float, v2: arr_or_float,
@@ -210,14 +231,24 @@ def rf_voltage_pmch(phi: float, machine: ProgramsMachine, rf_turn: int) \
     """Objective function used in phi0 Newton optimization"""
     if machine.phi12 is None:
         raise ValueError('phi12 has not been set.')
-    v1 = machine.vrf1_at_turn[rf_turn]
-    v2 = machine.vrf2_at_turn[rf_turn]
-    bdot = machine.bdot[rf_turn]
-    phi12 = machine.phi12[rf_turn]
+    v1 = float(machine.vrf1_at_turn[rf_turn])
+    v2 = float(machine.vrf2_at_turn[rf_turn])
+    bdot = float(machine.bdot[rf_turn])
+    phi12 = float(machine.phi12[rf_turn])
 
     return rf_voltage(phi, v1, v2, bdot, machine.h_ratio,
                       phi12, machine.mean_orbit_rad,
                       machine.bending_rad, machine.q)
+
+
+@overload
+def drf_voltage(phi: float, v1: float, v2: float, h_ratio: float,
+                phi12: float) -> float: ...
+
+
+@overload
+def drf_voltage(phi: float, v1: arr_or_float, v2: arr_or_float,
+                h_ratio: float, phi12: arr_or_float) -> arr_or_float: ...
 
 
 def drf_voltage(phi: float, v1: arr_or_float, v2: arr_or_float,

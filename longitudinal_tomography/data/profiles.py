@@ -14,11 +14,10 @@ from ..utils import physics
 
 if TYPE_CHECKING:
     from typing import Callable
-    from collections.abc import Sequence
 
     from ..tracking.machine_base import MachineABC
 
-    from numpy.typing import NDArray as NPArray
+    from numpy.typing import NDArray as NPArray, ArrayLike
 
 log = logging.getLogger(__name__)
 
@@ -226,7 +225,7 @@ class Profiles:
         log.info('Self fields were calculated.')
 
     # Checks the filtered profiles
-    def _check_manual_filtered_profs(self, fprofs: Sequence) -> NPArray:
+    def _check_manual_filtered_profs(self, fprofs: ArrayLike) -> NPArray:
         if not hasattr(fprofs, '__iter__'):
             err_msg = 'Filtered profiles should be iterable.'
             raise expt.FilteredProfilesError(err_msg)
@@ -243,7 +242,7 @@ class Profiles:
     # Calculate the number of bins in the first
     # integer number of rf periods, larger than the image width.
     def _find_wrap_length(self) -> tuple[float, int]:
-        if self.machine.bdot > 0.0:
+        if np.any(self.machine.bdot > 0.0):
             last_turn_index = ((self.machine.nprofiles - 1)
                                * self.machine.dturns - 1)
             drad_bin = (self.machine.h_num

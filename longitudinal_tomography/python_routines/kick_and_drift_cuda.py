@@ -57,7 +57,7 @@ def kick_and_drift_cuda(xp: CPArray, yp: CPArray,
                    nparts: int,
                    ftn_out: bool,
                    callback: Callable[[int, int], None] | None
-                   ) -> tuple[CPArray, CPArray]:
+                   ):
     phi12_arr = cp.full(nturns+1, phi12)
     # Preparation end
 

@@ -8,7 +8,7 @@ longitudinal_tomography.data.data_treatment
 """
 from __future__ import annotations
 import logging
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, overload
 
 import numpy as np
 from multipledispatch import dispatch
@@ -28,10 +28,20 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 
+@overload
+def rebin(waterfall: ArrayLike, rbn: int, dtbin: float | None = None,
+          synch_part_x: None = None) -> tuple[FloatArr, float | None]: ...
+
+
+@overload
+def rebin(waterfall: ArrayLike, rbn: int, dtbin: float | None,
+          synch_part_x: float) -> tuple[FloatArr, float | None, float]: ...
+
+
 def rebin(waterfall: ArrayLike, rbn: int, dtbin: float | None = None,
           synch_part_x: float | None = None) \
-                                      -> (tuple[FloatArr, float, float]
-                                          | tuple[FloatArr, float]):
+                                      -> (tuple[FloatArr, float | None, float]
+                                          | tuple[FloatArr, float | None]):
     """
     Rebin waterfall from shape (P, X) to (P, Y).
     P is the number of profiles, X is the original number of bins,
@@ -356,7 +366,7 @@ def _calc_tangentfeet(ref_prof: NPArray) -> tuple[float, float]:
 # Returns index of last bins to the left and right of max valued bin,
 # with value over the threshold.
 def _calc_tangentbins(ref_profile: NPArray, nbins: int,
-                      threshold_coeff: float = 0.15) -> tuple[float, float]:
+                      threshold_coeff: float = 0.15) -> tuple[int, int]:
     threshold = threshold_coeff * np.max(ref_profile)
     maxbin = np.argmax(ref_profile)
     for ibin in range(maxbin, 0, -1):

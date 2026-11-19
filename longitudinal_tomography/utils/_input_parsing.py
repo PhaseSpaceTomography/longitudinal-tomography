@@ -283,7 +283,7 @@ def split_input(read_input: Sequence) -> tuple[list, NPArray]:
                               f'Expected: {ndata}\n'
                               f'Loaded:   {len(read_data)}')
 
-    return read_parameters, read_data
+    return list(read_parameters), read_data
 
 
 def raw_data_to_profiles(waterfall: NPArray, machine: MachineABC,

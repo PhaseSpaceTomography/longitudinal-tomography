@@ -22,9 +22,9 @@ from typing import TYPE_CHECKING
 from .. import exceptions as exc
 
 if TYPE_CHECKING:
-    from typing import Iterable, Sequence
+    from typing import Sequence
     from numpy import float64, int32
-    from numpy.typing import NDArray as NPArray
+    from numpy.typing import ArrayLike, NDArray as NPArray
     from ..tracking.machine import Machine
 
     FloatArr = NPArray[float64]
@@ -89,7 +89,7 @@ def foot_tangent_fit_dq(x: Sequence[float], y: NPArray,
 
     # Obvious checks, but just to be sure...
     if (0 <= (x_max - x_min) < t_rf):
-        return [x_min, x_max]
+        return (x_min, x_max)
     else:
         raise exc.InvalidProfileError("The computed x-intercepts go beyond"
                                       +" one RF period")
@@ -254,7 +254,7 @@ def matched_area_calc(tomomachine: Machine, bunch_length: float,
 
 
 def _cumulative_density_calc(tomo_image: NPArray, dt: float,
-                             dE: float) -> tuple[NPArray]:
+                             dE: float) -> tuple[NPArray, NPArray]:
 
     cumulative_density = np.cumsum(-np.sort(-tomo_image.flatten()))
     cumulative_density_x_array = np.arange(len(cumulative_density)) * dt * dE
@@ -262,7 +262,7 @@ def _cumulative_density_calc(tomo_image: NPArray, dt: float,
     return cumulative_density, cumulative_density_x_array
 
 
-def emittance_density_calc(tomo_image: Iterable[float], dt: float,
+def emittance_density_calc(tomo_image: ArrayLike, dt: float,
                            dE: float, density_target: float=0.9) -> float:
     """
     Compute the emittance that contains a specified fraction of the beam
@@ -270,7 +270,7 @@ def emittance_density_calc(tomo_image: Iterable[float], dt: float,
 
     Parameters
     ----------
-    tomo_image : Iterable[float]
+    tomo_image : np.ndarray
         The 2-array defining the phase space distribution.
     # TODO: Confirm units
     dt : float
@@ -296,7 +296,8 @@ def emittance_density_calc(tomo_image: Iterable[float], dt: float,
         raise ValueError("density_target must be between 0 and 1")
 
     cumulative_density, cumulative_density_x_array = _cumulative_density_calc(
-                                                            tomo_image, dt, dE)
+                                                    np.asarray(tomo_image),
+                                                    dt, dE)
 
     emittance = np.interp(density_target, cumulative_density,
                           cumulative_density_x_array)
@@ -617,9 +618,8 @@ def tomo_weight_clipping(tomomachine: Machine, time_array: NPArray,
             idx_minmax = np.append(idx_minmax, idx_max)
 
         elif len(idx_in) == 1:
-            idx_minmax.append(np.where(map_tomo_y
-                                       == np.max(map_tomo_y[idx_in,
-                                                            idx_frame]))[0][0])
+            idx_minmax = np.append(idx_minmax, np.where(
+                map_tomo_y == np.max(map_tomo_y[idx_in, idx_frame]))[0][0])
 
     new_weight_tomo = (new_weight_tomo
                        / np.sum(new_weight_tomo)
