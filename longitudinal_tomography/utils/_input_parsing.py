@@ -222,6 +222,7 @@ def get_input_stdin() -> NPArray:
         line_num = len(read)
         ndata_points = PARAMETER_LENGTH
 
+        nframes = None
         while line_num < ndata_points:
             read.append(sys.stdin.readline())
             if line_num == RAW_DATA_FILE_IDX:
@@ -231,6 +232,10 @@ def get_input_stdin() -> NPArray:
                 if line_num == DAT_FILE_LINE_INDEX['framecount']:
                     nframes = int(read[-1])
                 if line_num == DAT_FILE_LINE_INDEX['framelength']:
+                    if nframes is None:
+                        raise expt.InputError(
+                            'Malformed input: no framecount line was found '
+                            'before the framelength line.')
                     nbins = int(read[-1])
                     ndata_points += nframes * nbins
             line_num += 1

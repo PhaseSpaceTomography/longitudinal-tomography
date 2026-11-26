@@ -35,6 +35,9 @@ def _installed_libtomo() -> ModuleType:
             f'no compiled {_NAME} extension in {_HERE} or on sys.path; '
             f'install the package to build it')
 
+    if spec.loader is None:
+        raise ImportError(f'no loader found for {_NAME}')
+
     module = util.module_from_spec(spec)
     sys.modules[_NAME] = module
     spec.loader.exec_module(module)

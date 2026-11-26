@@ -574,6 +574,11 @@ class TomographyData(_ValidatedModel):
         # Converting from physical coordinates ([rad], [eV])
         # to phase space coordinates.
         if not tracker.self_field_flag:
+            if tracker.particles.xorigin is None:
+                raise expt.CoordinateError('xorigin has not been calculated.')
+            if tracker.particles.dEbin is None:
+                raise expt.EnergyBinningError(
+                    'dEbin has not been calculated.')
             xp, yp = pts.physical_to_coords(
                 xp, yp, machine, tracker.particles.xorigin,
                 tracker.particles.dEbin)

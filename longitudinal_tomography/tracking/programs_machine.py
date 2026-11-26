@@ -130,23 +130,28 @@ class ProgramsMachine(MachineABC[np.ndarray]):
         )
 
         if self.process_phase == 1:
+            phase_raw = self.phase_raw
+            if phase_raw is None:
+                raise ValueError(
+                    'phase_raw must be set when process_phase is 1.')
             phase1 = np.interp(
                 momentum_time,
-                self.phase_raw[0, :],
-                self.phase_raw[1, :]
+                phase_raw[0, :],
+                phase_raw[1, :]
             )
         elif self.process_phase == 0:
-            if isinstance(self.phi12, np.ndarray):
-                if self.phi12.size() == 1:
+            phi12 = self.phi12
+            if isinstance(phi12, np.ndarray):
+                if phi12.size == 1:
                     pass
-                elif len(self.phi12.shape) == 2 and self.phi12.shape[1] == 2:
-                    self.phi12 = np.interp(momentum_time, *self.phi12)
-                elif len(self.phi12) == len(self.voltage_raw):
+                elif len(phi12.shape) == 2 and phi12.shape[1] == 2:
+                    self.phi12 = np.interp(momentum_time, *phi12)
+                elif len(phi12) == len(self.voltage_raw):
                     self.phi12 = np.interp(momentum_time, self.voltage_raw[0],
-                                           self.phi12)
+                                           phi12)
                 else:
                     raise ValueError(f'Do not know how to interpolate phi12 '
-                                     f'array of shape {self.phi12.shape}. '
+                                     f'array of shape {phi12.shape}. '
                                      f'It should either match voltage '
                                      f'function or provide its own time axis.')
 
@@ -160,9 +165,13 @@ class ProgramsMachine(MachineABC[np.ndarray]):
             self.h_ratio = self.harmonics[1] / self.harmonics[0]
 
             if self.process_phase == 1:
+                phase_raw = self.phase_raw
+                if phase_raw is None:
+                    raise ValueError(
+                        'phase_raw must be set when process_phase is 1.')
                 phase2 = np.interp(momentum_time,
-                                   self.phase_raw[0, :],
-                                   self.phase_raw[2, :])
+                                   phase_raw[0, :],
+                                   phase_raw[2, :])
         else:
             self.vrf2_at_turn = np.zeros_like(self.vrf1_at_turn)
             phase2 = 0

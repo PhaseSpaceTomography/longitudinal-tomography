@@ -172,8 +172,8 @@ def _urf_length_at_level(phi_array: NPArray, urf: NPArray,
 
 
 def _residue_urf_length(urf_level: float,
-                        phi_target: float, phi_array: float,
-                        urf: float, phi_0: float) -> float:
+                        phi_target: float, phi_array: NPArray,
+                        urf: NPArray, phi_0: float) -> float:
 
     phi_tot = _urf_length_at_level(phi_array, urf, phi_0, urf_level)[0]
     residue = (phi_tot - phi_target)**2.
@@ -306,7 +306,7 @@ def emittance_density_calc(tomo_image: ArrayLike, dt: float,
 
 
 def rms_params(tomo_image: NPArray, dt: float, dE: float)\
-                                   -> tuple[float, float, float, float, float]:
+        -> tuple[FloatArr, FloatArr, FloatArr, FloatArr, FloatArr]:
     """
     Compute the RMS emittance, mean dt, RMS dt, mean dE and RMS dE
 
@@ -351,7 +351,7 @@ def density_vs_emittance(tomomachine: Machine, tomo_image: NPArray,
                          time_array: NPArray, dE_array: NPArray,
                          n_points_amplitude: int=100,
                          idx_frame: int | None=None)\
-                                   -> tuple[float, float, float, float, float]:
+        -> tuple[FloatArr, FloatArr, FloatArr, FloatArr, FloatArr]:
     """
     TODO: Good description?
 

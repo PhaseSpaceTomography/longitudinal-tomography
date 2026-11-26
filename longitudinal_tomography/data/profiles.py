@@ -264,16 +264,28 @@ class Profiles:
 
     # Calculate self-field voltages
     def _calculate_self(self) -> NPArray:
+        if self.profile_charge is None:
+            err_msg = 'Profile charge must be calculated before ' \
+                      'calculating the self-fields'
+            raise expt.ProfileChargeNotCalculated(err_msg)
+        if self.dsprofiles is None or self.wrap_length is None:
+            err_msg = 'Profiles must be filtered before ' \
+                      'calculating the self-fields'
+            raise expt.FilteredProfilesError(err_msg)
+
+        profile_charge = self.profile_charge
+        dsprofiles = self.dsprofiles
+        wrap_length = self.wrap_length
         sfc = physics.calc_self_field_coeffs(self.machine)
         vself = np.zeros((self.machine.nprofiles - 1,
-                          self.wrap_length + 1),
+                          wrap_length + 1),
                          dtype=float)
         for i in range(self.machine.nprofiles - 1):
-            vself[i, :self.machine.nbins] = (0.5 * self.profile_charge
+            vself[i, :self.machine.nbins] = (0.5 * profile_charge
                                              * (sfc[i]
-                                                * self.dsprofiles[
+                                                * dsprofiles[
                                                   i, :self.machine.nbins]
                                                 + sfc[i + 1]
-                                                * self.dsprofiles[
+                                                * dsprofiles[
                                                   i + 1, :self.machine.nbins]))
         return vself

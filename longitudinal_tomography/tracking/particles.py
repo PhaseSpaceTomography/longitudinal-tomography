@@ -210,6 +210,10 @@ class Particles(object):
             On offset in turn numbers to allow creation of distributions
             between two recorded profiles
         """
+        if self.dEbin is None:
+            raise expt.EnergyBinningError(
+                'dEbin has not been calculated.')
+
         turn = recprof * machine.dturns + deltaturn
         dphi = ((coordinates[0] + self.xorigin)
                 * machine.h_num * machine.omega_rev0[turn] * machine.dtbin

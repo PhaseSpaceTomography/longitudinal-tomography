@@ -10,6 +10,7 @@ import logging
 import warnings
 
 from .. import assertions as asrt
+from .. import exceptions as expt
 from .__tracking import ParticleTracker
 from ..cpp_routines import libtomo
 from ..compat import fortran
@@ -58,7 +59,7 @@ class Tracking(ParticleTracker):
         super().__init__(machine)
 
     def track(self, recprof: int,
-              init_distr: tuple[float, float] | None = None,
+              init_distr: tuple[NPArray, NPArray] | None = None,
               callback: Callable[[int, int], None] | None = None,
               deltaturn: int = 0) \
             -> tuple[NPArray, NPArray]:
@@ -104,7 +105,7 @@ class Tracking(ParticleTracker):
             The profile (time frame) to be reconstructed. Here, the particles
             will have its initial distribution. By giving negative values as
             arguments, the index will count from the last time frame.
-        init_distr: tuple, optional, default=None
+        init_distr: tuple of two ndarrays, optional, default=None
             An user generated initial distribution. Must be given as a tuple of
             coordinates (dphi, denergy). dphi is the phase difference
             from the synchronous particle [rad]. denergy is the difference
@@ -177,7 +178,8 @@ class Tracking(ParticleTracker):
 
         else:
             log.info('Using initial particle coordinates set by user.')
-            self.particles.coordinates_dphi_denergy = conf.cast(init_distr)
+            self.particles.coordinates_dphi_denergy = (
+                conf.cast(init_distr[0]), conf.cast(init_distr[1]))
             coords = self.particles.coordinates_dphi_denergy
 
         dphi = coords[0]
@@ -365,6 +367,20 @@ class Tracking(ParticleTracker):
             each time frame (nprofiles, nparts). Coordinates given
             in bins of phase space coordinate system.
         """
+        if self.particles.xorigin is None:
+            raise expt.CoordinateError('xorigin has not been calculated.')
+        if self.particles.dEbin is None:
+            raise expt.EnergyBinningError('dEbin has not been calculated.')
+        if self._phiwrap is None or self._vself is None:
+            raise expt.SelfFieldTrackingError(
+                'phiwrap and vself have not been set. Enable self fields '
+                'before self-field tracking.')
+
+        xorigin = self.particles.xorigin
+        dEbin = self.particles.dEbin
+        phiwrap = self._phiwrap
+        vself = self._vself
+
         nparts = len(denergy)
 
         # Creating arrays for all tracked particles
@@ -384,11 +400,11 @@ class Tracking(ParticleTracker):
 
         xp[rec_prof] = self._calc_xp_sf(
             dphi, self.machine.phi0[rec_turn],
-            self.particles.xorigin, self.machine.h_num,
+            xorigin, self.machine.h_num,
             self.machine.omega_rev0[rec_turn],
-            self.machine.dtbin, self._phiwrap)
+            self.machine.dtbin, phiwrap)
 
-        yp[rec_prof] = (denergy / self.particles.dEbin
+        yp[rec_prof] = (denergy / dEbin
                         + self.machine.synch_part_y)
 
         if self.fortran_flag:
@@ -400,12 +416,12 @@ class Tracking(ParticleTracker):
             turn += 1
 
             temp_xp = self._calc_xp_sf(dphi, self.machine.phi0[turn],
-                                       self.particles.xorigin,
+                                       xorigin,
                                        self.machine.h_num,
                                        self.machine.omega_rev0[turn],
                                        self.machine.dtbin,
-                                       self._phiwrap)
-            selfvolt = self._vself[profile, temp_xp.astype(int) - 1]
+                                       phiwrap)
+            selfvolt = vself[profile, temp_xp.astype(int) - 1]
 
             denergy = libtomo.kick(self.machine, denergy, dphi, rf1v, rf2v,
                                    nparts, turn)
@@ -427,7 +443,7 @@ class Tracking(ParticleTracker):
         temp_xp = xp[rec_prof]
 
         while turn > 0:
-            selfvolt = self._vself[profile, temp_xp.astype(int)]
+            selfvolt = vself[profile, temp_xp.astype(int)]
 
             denergy = libtomo.kick(self.machine, denergy, dphi, rf1v, rf2v,
                                    nparts, turn, up=False)
@@ -440,9 +456,9 @@ class Tracking(ParticleTracker):
                                  nparts, turn, up=False)
 
             temp_xp = self._calc_xp_sf(
-                dphi, self.machine.phi0[turn], self.particles.xorigin,
+                dphi, self.machine.phi0[turn], xorigin,
                 self.machine.h_num, self.machine.omega_rev0[turn],
-                self.machine.dtbin, self._phiwrap)
+                self.machine.dtbin, phiwrap)
 
             if turn % self.machine.dturns == 0:
                 xp[profile] = temp_xp
@@ -458,8 +474,8 @@ class Tracking(ParticleTracker):
     # Needed for tracking using self-fields.
     # TODO: removed njit, reimplement in C in the future
     @staticmethod
-    def _calc_xp_sf(dphi: NPArray, phi0: NPArray, xorigin: int, h_num: int,
-                    omega_rev0: NPArray, dtbin: int, phiwrap: float) \
+    def _calc_xp_sf(dphi: NPArray, phi0: NPArray, xorigin: float, h_num: int,
+                    omega_rev0: NPArray, dtbin: float, phiwrap: float) \
             -> NPArray:
         temp_xp = (dphi + phi0 - xorigin * h_num * omega_rev0 * dtbin)
         temp_xp = ((temp_xp - phiwrap * np.floor(temp_xp / phiwrap))

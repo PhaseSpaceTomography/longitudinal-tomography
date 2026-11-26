@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 
 from .tracking import Tracking
 from .tracking import particles
+from . import exceptions as expt
 from .tomography import tomography
 from .utils import tomo_data as tdata
 
@@ -42,6 +43,10 @@ def track(machine: MachineABC, reconstruction_idx: int | None = None,
 
     tracker = Tracking(machine)
     dphi, denergy = tracker.track(reconstruction_idx, callback=callback)
+    if tracker.particles.xorigin is None:
+        raise expt.CoordinateError('xorigin has not been calculated.')
+    if tracker.particles.dEbin is None:
+        raise expt.EnergyBinningError('dEbin has not been calculated.')
     xp, yp = particles.physical_to_coords(dphi, denergy, machine,
                                           tracker.particles.xorigin,
                                           tracker.particles.dEbin)
