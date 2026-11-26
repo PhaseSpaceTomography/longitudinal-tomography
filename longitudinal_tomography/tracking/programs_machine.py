@@ -129,6 +129,11 @@ class ProgramsMachine(MachineABC[np.ndarray]):
             self.voltage_raw[1, :]  # voltage values
         )
 
+        # Set defaults for the possibly-unassigned phase programs; both are
+        # always interpolated before use below.
+        phase1 = 0.0
+        phase2 = 0.0
+
         if self.process_phase == 1:
             phase_raw = self.phase_raw
             if phase_raw is None:
@@ -192,7 +197,8 @@ class ProgramsMachine(MachineABC[np.ndarray]):
 
         omega_rev0 = 2 * np.pi * f_rev
         if self.process_phase == 1:
-            self.phi12 = (phase1 - phase2 + np.pi) / self.h_ratio
+            self.phi12 = np.asarray(
+                (phase1 - phase2 + np.pi) / self.h_ratio)
         elif self.process_phase == 2:
             self.phi12 = None
 
