@@ -15,6 +15,8 @@ from ..utils import physics
 from .machine_base import MachineABC
 
 if TYPE_CHECKING:
+    from typing import Any
+
     from numpy.typing import NDArray as NPArray
 
 log = logging.getLogger(__name__)
@@ -27,7 +29,7 @@ _machine_opts_def = {
 }
 
 
-class Machine(MachineABC):
+class Machine(MachineABC[float]):
     """Class holding machine and reconstruction parameters.
 
     This class holds machine parameters and information about the measurements.
@@ -98,7 +100,7 @@ class Machine(MachineABC):
     def __init__(self, dturns: int, vrf1: float, mean_orbit_rad: float,
                  bending_rad: float, b0: float, trans_gamma: float,
                  rest_energy: float, nprofiles: int, nbins: int, dtbin: float,
-                 vat_now: bool = True, **kwargs):
+                 vat_now: bool = True, **kwargs: Any):
         super().__init__(dturns, mean_orbit_rad, bending_rad, trans_gamma,
                          rest_energy, nprofiles, nbins, dtbin, **kwargs)
 

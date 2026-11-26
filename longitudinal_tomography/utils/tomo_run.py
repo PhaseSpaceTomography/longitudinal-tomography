@@ -16,6 +16,7 @@ from ..utils import tomo_data as tdata, tomo_output as tomoout
 from ..utils import tomo_config as conf
 
 from ..compat import tomoscope as tscp
+from .. import exceptions as expt
 
 if TYPE_CHECKING:
     from numpy.typing import NDArray as NPArray
@@ -23,8 +24,8 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 
-def run(input: str, reconstruct_profile: bool = None,
-        output_dir: str = None, tomoscope: bool = False,
+def run(input: str, reconstruct_profile: bool | None = None,
+        output_dir: str | None = None, tomoscope: bool = False,
         plot: bool = False) \
         -> tuple[NPArray, NPArray, NPArray]:
     """Function to perform full reconstruction based on the original
@@ -109,6 +110,10 @@ def run(input: str, reconstruct_profile: bool = None,
     # Converting from physical coordinates ([rad], [eV])
     # to phase space coordinates.
     if not tracker.self_field_flag:
+        if tracker.particles.xorigin is None:
+            raise expt.CoordinateError('xorigin has not been calculated.')
+        if tracker.particles.dEbin is None:
+            raise expt.EnergyBinningError('dEbin has not been calculated.')
         xp, yp = pts.physical_to_coords(
             xp, yp, machine, tracker.particles.xorigin,
             tracker.particles.dEbin)
@@ -122,11 +127,15 @@ def run(input: str, reconstruct_profile: bool = None,
     weight = tomo.run(niter=machine.niter, verbose=tomoscope)
 
     if tomoscope:
+        film = None
         for film in range(machine.filmstart, machine.filmstop + 1,
                           machine.filmstep):
             tscp.save_image(xp, yp, weight, machine.nbins, film, output_dir)
             tscp.save_profile(tomo.waterfall[film], film, output_dir)
 
+        if film is None:
+            raise expt.MachineParameterError(
+                'No films to save; check filmstart, filmstop and filmstep.')
         tscp.save_difference(tomo.diff, output_dir, film)
 
     # TODO mode is new and only phase_space is then in GPU. Discuss if necessary

@@ -16,12 +16,14 @@ from .. import assertions as asrt
 from .. import exceptions as ex
 
 if TYPE_CHECKING:
+    from typing import Any
+
     from numpy.typing import NDArray as NPArray
 
 log = logging.getLogger(__name__)
 
 
-class ProgramsMachine(MachineABC):
+class ProgramsMachine(MachineABC[np.ndarray]):
     """
     An alternative variant of the Machine class that is intended to be used
     with precomputed voltage, momentum, and phase programs.
@@ -72,9 +74,9 @@ class ProgramsMachine(MachineABC):
                  nbins: int,
                  dtbin: float,
                  t_ref: float,
-                 phase_function: NPArray = None,
+                 phase_function: NPArray | None = None,
                  vat_now: bool = True,
-                 **kwargs):
+                 **kwargs: Any):
         asrt.assert_inrange(len(harmonics), 'harmonics', 1, 2,
                             ex.ArrayLengthError,
                             'Only 1 or 2 harmonics accepted.')
@@ -103,10 +105,9 @@ class ProgramsMachine(MachineABC):
         self.t_ref = t_ref
 
         # init variables
-        self.momentum_function: NPArray = None
-        self.bdot: NPArray = None
-        self.n_turns: int = None
-        self.i0: int = None
+        self.momentum_function: NPArray
+        self.n_turns: int
+        self.i0: int
 
         if vat_now:
             self.values_at_turns()
@@ -128,24 +129,34 @@ class ProgramsMachine(MachineABC):
             self.voltage_raw[1, :]  # voltage values
         )
 
+        # Set defaults for the possibly-unassigned phase programs; both are
+        # always interpolated before use below.
+        phase1 = 0.0
+        phase2 = 0.0
+
         if self.process_phase == 1:
+            phase_raw = self.phase_raw
+            if phase_raw is None:
+                raise ValueError(
+                    'phase_raw must be set when process_phase is 1.')
             phase1 = np.interp(
                 momentum_time,
-                self.phase_raw[0, :],
-                self.phase_raw[1, :]
+                phase_raw[0, :],
+                phase_raw[1, :]
             )
         elif self.process_phase == 0:
-            if isinstance(self.phi12, np.ndarray):
-                if self.phi12.size() == 1:
+            phi12 = self.phi12
+            if isinstance(phi12, np.ndarray):
+                if phi12.size == 1:
                     pass
-                elif len(self.phi12.shape) == 2 and self.phi12.shape[1] == 2:
-                    self.phi12 = np.interp(momentum_time, *self.phi12)
-                elif len(self.phi12) == len(self.voltage_raw):
+                elif len(phi12.shape) == 2 and phi12.shape[1] == 2:
+                    self.phi12 = np.interp(momentum_time, *phi12)
+                elif len(phi12) == len(self.voltage_raw):
                     self.phi12 = np.interp(momentum_time, self.voltage_raw[0],
-                                           self.phi12)
+                                           phi12)
                 else:
                     raise ValueError(f'Do not know how to interpolate phi12 '
-                                     f'array of shape {self.phi12.shape}. '
+                                     f'array of shape {phi12.shape}. '
                                      f'It should either match voltage '
                                      f'function or provide its own time axis.')
 
@@ -159,9 +170,13 @@ class ProgramsMachine(MachineABC):
             self.h_ratio = self.harmonics[1] / self.harmonics[0]
 
             if self.process_phase == 1:
+                phase_raw = self.phase_raw
+                if phase_raw is None:
+                    raise ValueError(
+                        'phase_raw must be set when process_phase is 1.')
                 phase2 = np.interp(momentum_time,
-                                   self.phase_raw[0, :],
-                                   self.phase_raw[2, :])
+                                   phase_raw[0, :],
+                                   phase_raw[2, :])
         else:
             self.vrf2_at_turn = np.zeros_like(self.vrf1_at_turn)
             phase2 = 0
@@ -182,7 +197,8 @@ class ProgramsMachine(MachineABC):
 
         omega_rev0 = 2 * np.pi * f_rev
         if self.process_phase == 1:
-            self.phi12 = (phase1 - phase2 + np.pi) / self.h_ratio
+            self.phi12 = np.asarray(
+                (phase1 - phase2 + np.pi) / self.h_ratio)
         elif self.process_phase == 2:
             self.phi12 = None
 
@@ -279,7 +295,8 @@ class ProgramsMachine(MachineABC):
             raise ValueError('Could not find synchronous phase for supplied '
                              'parameters.')
 
-    def _interpolate_momentum(self, time: NPArray, momentum: NPArray):
+    def _interpolate_momentum(self, time: NPArray,
+                              momentum: NPArray) -> tuple[NPArray, NPArray]:
         """
         Interpolates momentum at each turn. The interpolated time array is
         then used to interpolating voltage and phase programs.

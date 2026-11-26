@@ -12,6 +12,8 @@ from ..utils.tomo_config import AppConfig as conf
 import longitudinal_tomography.cuda_kernels as cuda_kernels
 
 if TYPE_CHECKING:
+    from typing import Callable
+
     from cupy.typing import NDArray as CPArray
 
 gpu_dev = GPUDev.get_gpu_dev()
@@ -129,7 +131,8 @@ def create_flat_points(xp: CPArray,
 def reconstruct_cuda(xp: CPArray,
                 waterfall: CPArray, n_iter: int,
                 n_bins: int, n_particles: int, n_profiles: int,
-                verbose: bool = False, callback = None) -> tuple:
+                verbose: bool = False,
+                callback: Callable[[int, int], None] | None = None) -> tuple:
     xp = xp.flatten()
     # from wrapper
     weights = cp.zeros(n_particles, dtype=conf.get_precision())

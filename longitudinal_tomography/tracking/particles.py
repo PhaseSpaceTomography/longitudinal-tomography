@@ -19,7 +19,7 @@ from ..utils import tomo_config as conf
 if TYPE_CHECKING:
     from typing import Sequence
     from numpy.typing import NDArray as NPArray
-    from .machine import Machine
+    from .machine_base import MachineABC
     from .machine_base import MachineABC
 
 log = logging.getLogger(__name__)
@@ -64,8 +64,8 @@ class Particles(object):
         self.jmin = None
         self.jmax = None
 
-        self._dphi = None
-        self._denergy = None
+        self._dphi: NPArray
+        self._denergy: NPArray
 
     @property
     def coordinates_dphi_denergy(self) -> tuple[NPArray, NPArray]:
@@ -112,7 +112,7 @@ class Particles(object):
         """
         self._dphi, self._denergy = _assert_coordinates(coordinates)
 
-    def homogeneous_distribution(self, machine: Machine, recprof: int,
+    def homogeneous_distribution(self, machine: MachineABC, recprof: int,
                                  deltaturn: int = 0):
         """Function for automatic generation of particle distribution.
 
@@ -123,7 +123,7 @@ class Particles(object):
 
         Parameters
         ----------
-        machine: Machine
+        machine: MachineABC
             Object containing the machine settings during the measurements.
             Needed for the calculation of the reconstruction area, and
             for setting the the number of particles to be created.
@@ -188,7 +188,7 @@ class Particles(object):
 
     def _bin_nr_to_physical_coords(self,
                                    coordinates: Sequence[NPArray] | NPArray,
-                                   machine: Machine, recprof: int,
+                                   machine: MachineABC, recprof: int,
                                    deltaturn: int = 0) \
             -> tuple[NPArray, NPArray]:
         """Function to convert from reconstructed phase space coordinates
@@ -202,14 +202,18 @@ class Particles(object):
             Coordinates of particles (I coordinate, J coordinate)
             provided as fractions of bins of the reconstructed phase space
             coordinate system.
-        machine: Machine
-            Machine object holding machine parameters and settings
+        machine: MachineABC
+            MachineABC object holding machine parameters and settings
         recprof: int
             Profile to reconstruct.
         deltaturn: int
             On offset in turn numbers to allow creation of distributions
             between two recorded profiles
         """
+        if self.dEbin is None:
+            raise expt.EnergyBinningError(
+                'dEbin has not been calculated.')
+
         turn = recprof * machine.dturns + deltaturn
         dphi = ((coordinates[0] + self.xorigin)
                 * machine.h_num * machine.omega_rev0[turn] * machine.dtbin
@@ -219,7 +223,7 @@ class Particles(object):
 
     # Assertions to assure that all needed fields are provided in the
     # given machine object
-    def _assert_machine(self, machine: Machine):
+    def _assert_machine(self, machine: MachineABC):
         needed_fieds = ['snpt', 'h_num', 'omega_rev0', 'eta0',
                         'dtbin', 'phi0', 'synch_part_y', 'dturns', 'phi12',
                         'nbins', 'beam_ref_frame', 'full_pp_flag',
@@ -261,7 +265,7 @@ def filter_lost(xp: NPArray, yp: NPArray, img_width: int) \
 
     """
     nr_lost_pts = 0
-    
+
     # Find all particles outside of image width
     invalid_pts = conf.argwhere(conf.logical_or(xp >= img_width, xp < 0))
 

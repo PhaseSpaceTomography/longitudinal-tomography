@@ -15,7 +15,7 @@ from .. import exceptions as expt
 from ..cpp_routines import libtomo
 
 if TYPE_CHECKING:
-    from typing import Callable
+    from typing import Callable, Sequence
 
     from numpy.typing import NDArray as NPArray
 
@@ -59,7 +59,8 @@ class TomographyABC(ABC):
     """
 
     def __init__(self, waterfall: NPArray,
-                 x_coords: NPArray = None, y_coords: NPArray = None):
+                 x_coords: NPArray | None = None,
+                 y_coords: NPArray | None = None):
         waterfall = conf.cast(waterfall)
         self._waterfall = self._normalize_profiles(waterfall.clip(0.0))
 
@@ -70,9 +71,9 @@ class TomographyABC(ABC):
         self.yp = y_coords
 
         self.recreated = conf.cast(np.zeros(self.waterfall.shape))
-        self.diff: NPArray = None
-        self.diff_split: NPArray = None
-        self.weight: NPArray = None
+        self.diff: NPArray
+        self.diff_split: NPArray
+        self.weight: NPArray
 
     @property
     def waterfall(self) -> NPArray:
@@ -87,7 +88,7 @@ class TomographyABC(ABC):
         return self._waterfall
 
     @property
-    def yp(self) -> NPArray:
+    def yp(self) -> NPArray | None:
         """Y-coordinates defined as @property.
 
         Parameters
@@ -115,18 +116,21 @@ class TomographyABC(ABC):
         return self._yp
 
     @yp.setter
-    def yp(self, value: NPArray):
+    def yp(self, value: NPArray | None):
         if hasattr(value, '__iter__'):
             if self._xp is None:
                 raise expt.CoordinateImportError(
                     'The object x-coordinates are None. x-coordinates'
                     'must be provided before the y-coordinates.')
-            elif value.shape == self.xp.shape:
-                self._yp = conf.cast(value).astype(conf.int32)
-            else:
+
+            _yp = conf.cast(value).astype(conf.int32)
+            if _yp.shape != self._xp.shape:
                 raise expt.CoordinateImportError(
                     'The given y-coordinates should be of the '
                     'same shape as the x-coordinates.')
+            else:
+                self._yp = _yp
+
         elif value is None:
             self._yp = None
         else:
@@ -134,7 +138,7 @@ class TomographyABC(ABC):
                 'Y-coordinates should be iterable, or None.')
 
     @property
-    def xp(self) -> NPArray:
+    def xp(self) -> NPArray | None:
         """X-coordinates defined as @property.
 
         Automatically updates `nparts`.
@@ -166,7 +170,7 @@ class TomographyABC(ABC):
         return self._xp
 
     @xp.setter
-    def xp(self, value: NPArray):
+    def xp(self, value: NPArray | None):
 
         if hasattr(value, '__iter__'):
             value = conf.cast(value)
@@ -189,7 +193,7 @@ class TomographyABC(ABC):
 
             self._xp = conf.ascontiguousarray(value, dtype=conf.int32)
             self._nparts = self._xp.shape[0]
-            log.info(f'X coordinates of shape {self.xp.shape} loaded.')
+            log.info(f'X coordinates of shape {self._xp.shape} loaded.')
 
         elif value is None:
             self._xp = None
@@ -201,7 +205,7 @@ class TomographyABC(ABC):
             raise expt.CoordinateImportError(msg)
 
     @property
-    def nparts(self) -> int:
+    def nparts(self) -> int | None:
         """Number of particles defined as @property.
 
         Returns
@@ -238,12 +242,15 @@ class TomographyABC(ABC):
         return waterfall
 
     # Calculates discrepancy for the whole waterfall
-    def _discrepancy(self, diff_waterfall: NPArray):
+    def _discrepancy(self, diff_waterfall: NPArray) -> float:
         return np.sqrt(
             np.sum(diff_waterfall ** 2) / (self.nbins * self.nprofs))
 
     # Created xp array modified to point at flattened version of waterfall.
     def _create_flat_points(self) -> NPArray:
+        if self.xp is None:
+            raise expt.CoordinateError(
+                'x-coordinates must be provided.')
         flat_points = self.xp.copy()
         for i in range(self.nprofs):
             flat_points[:, i] += self.nbins * i
@@ -255,6 +262,9 @@ class TomographyABC(ABC):
     # Bins with fewer particles have a larger amplification,
     # relative to bins containing many particles.
     def _reciprocal_particles(self) -> NPArray:
+        if self.xp is None or self.nparts is None:
+            raise expt.CoordinateError(
+                'x-coordinates must be provided.')
         ppb = np.zeros((self.nbins, self.nprofs))
         ppb = self._count_particles_in_bins(
             ppb, self.nprofs, self.xp, self.nparts)
@@ -263,7 +273,11 @@ class TomographyABC(ABC):
         ppb[ppb == 0] = 1
         return np.max(ppb) / ppb
 
-    def _reciprocal_particles_multi(self, centers) -> NPArray:
+    def _reciprocal_particles_multi(self,
+                                    centers: Sequence[float]) -> NPArray:
+        if self.xp is None or self.nparts is None:
+            raise expt.CoordinateError(
+                'x-coordinates must be provided.')
 
         ppb = np.zeros((self.nprofs, self.nbins))
         # for c in centers:
@@ -293,5 +307,5 @@ class TomographyABC(ABC):
 
     @abstractmethod
     def run(self, niter: int = 20, verbose: bool = False,
-            callback: Callable = None) -> NPArray:
+            callback: Callable[[int, int], None] | None = None) -> NPArray:
         pass

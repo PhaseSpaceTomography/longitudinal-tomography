@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 
 from .tracking import Tracking
 from .tracking import particles
+from . import exceptions as expt
 from .tomography import tomography
 from .utils import tomo_data as tdata
 
@@ -36,12 +37,16 @@ def read_input_file(input_file_path: str) -> tuple[MachineABC, NPArray]:
     return profiles.machine, profiles.waterfall
 
 
-def track(machine: MachineABC, reconstruction_idx: int = None,
-          callback: Callable = None) \
+def track(machine: MachineABC, reconstruction_idx: int | None = None,
+          callback: Callable | None = None) \
         -> tuple[NPArray, NPArray]:
 
     tracker = Tracking(machine)
     dphi, denergy = tracker.track(reconstruction_idx, callback=callback)
+    if tracker.particles.xorigin is None:
+        raise expt.CoordinateError('xorigin has not been calculated.')
+    if tracker.particles.dEbin is None:
+        raise expt.EnergyBinningError('dEbin has not been calculated.')
     xp, yp = particles.physical_to_coords(dphi, denergy, machine,
                                           tracker.particles.xorigin,
                                           tracker.particles.dEbin)
@@ -51,7 +56,7 @@ def track(machine: MachineABC, reconstruction_idx: int = None,
 
 
 def tomogram(waterfall: NPArray, xp: NPArray, yp: NPArray,
-             n_iter: int, callback: Callable = None) \
+             n_iter: int, callback: Callable | None = None) \
         -> Tomography:
 
     tomo = tomography.Tomography(waterfall, xp, yp)

@@ -4,7 +4,7 @@ tomography
 :Author(s): **Christoffer Hjertø Grindheim**
 """
 from __future__ import annotations
-from numbers import Number
+from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -12,9 +12,9 @@ import numpy as np
 from longitudinal_tomography import exceptions as expt
 
 if TYPE_CHECKING:
-    from typing import Any, Collection
+    from typing import Any, Iterable
 
-    from numpy.typing import NDArray as NPArray
+    from numpy.typing import ArrayLike, NDArray as NPArray
 
     from longitudinal_tomography.tracking.machine import Machine
     from longitudinal_tomography.utils.tomo_data import Frames
@@ -228,22 +228,22 @@ def assert_array_not_equal(array: NPArray, array_name: str,
         raise error_class(error_message)
 
 
-def assert_array_shape_equal(arrays: tuple[NPArray, NPArray],
-                             array_names: tuple[str, str],
-                             demanded_shape: tuple[int, int],
+def assert_array_shape_equal(arrays: Sequence[NPArray],
+                             array_names: Sequence[str],
+                             demanded_shape: Sequence[int],
                              extra_text: str = ''):
     """Assert that two arrays have a given shape.
 
     Parameters
     ----------
-    arrays: tuple
-        tuple should contain (ndarrayX, ndarrayY).
+    arrays: Sequence
+        Sequence should contain two or more ndarrays.
         ndarrays are the arrays to be asserted.
-    array_names: tuple
-        tuple of strings, being names of the arrays to be tested for the
+    array_names: Sequence
+        Sequence of strings, being names of the arrays to be tested for the
         users reference.
-    demanded_shape: tuple
-        Demanded shape of arrays to be asserted. Tuple: (int, int).
+    demanded_shape: Sequence
+        Demanded shape of arrays to be asserted. Sequence of ints.
     extra_text: string
         Extra text to be written after standard error message.
     """
@@ -251,6 +251,8 @@ def assert_array_shape_equal(arrays: tuple[NPArray, NPArray],
                             AssertionError,
                             'Unable to compare arrays, since less than two '
                             'arrays are given.')
+    demanded_shape = tuple(demanded_shape)
+
     ok = True
     counter = 0
     array_error_str = ''
@@ -268,22 +270,23 @@ def assert_array_shape_equal(arrays: tuple[NPArray, NPArray],
         raise expt.UnequalArrayShapes(error_message)
 
 
-def assert_array_numel_equal(arrays: tuple[NPArray, NPArray],
-                             array_names: tuple[str, str],
-                             demanded_numel: tuple[int, int],
+def assert_array_numel_equal(arrays: Sequence[NPArray],
+                             array_names: Sequence[str],
+                             demanded_numel: int | Sequence[int],
                              extra_text: str = ''):
     """Assert that two arrays have the given number of items
 
     Parameters
     ----------
-    arrays: tuple
-        tuple should contain (ndarrayX, ndarrayY).
+    arrays: Sequence
+        Sequence should contain two or more ndarrays.
         ndarrays are the arrays to be asserted.
-    array_names: tuple
-        tuple of strings, being names of the arrays to be tested for the
+    array_names: Sequence
+        Sequence of strings, being names of the arrays to be tested for the
         users reference.
-    demanded_numel: tuple
-        Demanded shape of arrays to be asserted. Tuple: (int, int).
+    demanded_numel: int, Sequence
+        Demanded number of items of arrays to be asserted. int, or Sequence of
+        ints.
     extra_text: string
         Extra text to be written after standard error message.
     """
@@ -291,7 +294,9 @@ def assert_array_numel_equal(arrays: tuple[NPArray, NPArray],
                             AssertionError,
                             'Unable to compare arrays, since less than two '
                             'arrays are given.')
-    if isinstance(demanded_numel, Number):
+    if isinstance(demanded_numel, Sequence):
+        demanded_numel = tuple(demanded_numel)
+    else:
         demanded_numel = (demanded_numel,)
 
     ok = True
@@ -311,8 +316,8 @@ def assert_array_numel_equal(arrays: tuple[NPArray, NPArray],
         raise expt.UnequalArrayShapes(error_message)
 
 
-def assert_array_in_range(array: NPArray, low_lim: int | float,
-                          up_lim: int | float,
+def assert_array_in_range(array: NPArray, low_lim: ArrayLike,
+                          up_lim: ArrayLike,
                           error_class: type[Exception],
                           msg: str = '', index_offset: int = 0):
     """Assert all array elements are within a range [x, y].
@@ -321,9 +326,9 @@ def assert_array_in_range(array: NPArray, low_lim: int | float,
     ----------
     array: ndarray
         Array to be asserted.
-    low_lim: int, float
+    low_lim: ArrayLike
         Lower limit of array elements.
-    up_lim: int, float
+    up_lim: ArrayLike
         Upper limit of array elements.
     error_class: Exception
         Error class to be raised if assertion fails.
@@ -338,7 +343,7 @@ def assert_array_in_range(array: NPArray, low_lim: int | float,
     _assert_log_arr(log_arr, error_class, index_offset, msg)
 
 
-def assert_array_greater(array: NPArray, limit: int | float,
+def assert_array_greater(array: NPArray, limit: ArrayLike,
                          error_class: type[Exception],
                          msg: str = '', index_offset: int = 0):
     """Assert all array elements are greater than x.
@@ -347,8 +352,8 @@ def assert_array_greater(array: NPArray, limit: int | float,
     ----------
     array: ndarray
         Array to be asserted.
-    limit: int, float
-        Scalar value array elements should be greater than.
+    limit: ArrayLike
+        Value(s) array elements should be greater than.
     error_class: Exception
         Error class to be raised if assertion fails.
     msg: string
@@ -361,7 +366,7 @@ def assert_array_greater(array: NPArray, limit: int | float,
     _assert_log_arr(log_arr, error_class, index_offset, msg)
 
 
-def assert_array_greater_eq(array: NPArray, limit: int | float,
+def assert_array_greater_eq(array: NPArray, limit: ArrayLike,
                             error_class: type[Exception],
                             msg: str = '', index_offset: int = 0):
     """Assert all array elements are greater than or equal to x.
@@ -370,8 +375,8 @@ def assert_array_greater_eq(array: NPArray, limit: int | float,
     ----------
     array: ndarray
         Array to be asserted.
-    limit: int, float
-        Scalar value array elements should be greater than or equal to.
+    limit: ArrayLike
+        Value(s) array elements should be greater than or equal to.
     error_class: Exception
         Error class to be raised if assertion fails.
     msg: string
@@ -384,7 +389,7 @@ def assert_array_greater_eq(array: NPArray, limit: int | float,
     _assert_log_arr(log_arr, error_class, index_offset, msg)
 
 
-def assert_array_less(array: NPArray, limit: int | float,
+def assert_array_less(array: NPArray, limit: ArrayLike,
                       error_class: type[Exception],
                       msg: str = '', index_offset: int = 0):
     """Assert all array elements are less than x.
@@ -393,8 +398,8 @@ def assert_array_less(array: NPArray, limit: int | float,
     ----------
     array: ndarray
         Array to be asserted.
-    limit: int, float
-        Scalar value array elements should be less than.
+    limit: ArrayLike
+        Value(s) array elements should be less than.
     error_class: Exception
         Error class to be raised if assertion fails.
     msg: string
@@ -407,7 +412,7 @@ def assert_array_less(array: NPArray, limit: int | float,
     _assert_log_arr(log_arr, error_class, index_offset, msg)
 
 
-def assert_array_less_eq(array: NPArray, limit: int | float,
+def assert_array_less_eq(array: NPArray, limit: ArrayLike,
                          error_class: type[Exception],
                          msg: str = '', index_offset: int = 0):
     """Assert all array elements are less than or equal to x.
@@ -416,8 +421,8 @@ def assert_array_less_eq(array: NPArray, limit: int | float,
     ----------
     array: ndarray
         Array to be asserted.
-    limit: int, float
-        Scalar value array elements should be less than or equal to.
+    limit: ArrayLike
+        Value(s) array elements should be less than or equal to.
     error_class: Exception
         Error class to be raised if assertion fails.
     msg: string
@@ -478,7 +483,7 @@ def assert_only_valid_particles(xp: NPArray, n_bins: int, msg: str = ''):
 # =========================================================
 
 
-def assert_fields(obj: Any, obj_name: str, needed_fields: Collection,
+def assert_fields(obj: Any, obj_name: str, needed_fields: Iterable[str],
                   error_class: type[Exception], msg: str = ''):
     """Assert that object contains all necessary fields.
 
@@ -488,8 +493,8 @@ def assert_fields(obj: Any, obj_name: str, needed_fields: Collection,
         Object to be asserted.
     obj_name: string
         Name of object, for user reference.
-    needed_fields: array like
-        Array containing attributes which object should contain.
+    needed_fields: Iterable
+        Names of attributes which object should contain.
     error_class: Exception
         Error class to be raised if assertion fails.
     msg: string

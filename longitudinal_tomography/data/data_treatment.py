@@ -20,10 +20,10 @@ if TYPE_CHECKING:
     from ..tracking.machine_base import MachineABC
     from ..tomography.__tomography import TomographyABC
 
-    from typing import Iterable
+    from typing import Iterable, Sequence
 
     from numpy import float64
-    from numpy.typing import NDArray as NPArray
+    from numpy.typing import ArrayLike, NDArray as NPArray
 
     FloatArr = NPArray[float64]
 
@@ -32,8 +32,8 @@ __all__ = ['rebin', 'fit_synch_part_x', 'phase_space']
 log = logging.getLogger(__name__)
 
 
-def rebin(waterfall: Iterable[float], rbn: int, dtbin: float = None,
-          synch_part_x: float = None) \
+def rebin(waterfall: ArrayLike, rbn: int, dtbin: float | None = None,
+          synch_part_x: float | None = None) \
         -> tuple[FloatArr, float, float] | tuple[FloatArr, float]:
     """
     Rebin waterfall from shape (P, X) to (P, Y).
@@ -49,7 +49,7 @@ def rebin(waterfall: Iterable[float], rbn: int, dtbin: float = None,
 
     Parameters
     ----------
-    waterfall: Iterable[float]
+    waterfall: ArrayLike
         2D array of raw-data shaped as waterfall. Shape: (nprofiles, nbins).
     rbn: int
         Rebinning factor.
@@ -146,10 +146,15 @@ def phase_space(tomo: TomographyABC, machine: MachineABC,
     InputError: Exception
         phase_space function requires automatic phase space generation
         to have been used.
+    CoordinateError: Exception
+        The x- or y-coordinates of `tomo` are None.
     """
     if machine.dEbin is None:
         raise expt.InputError("""phase_space function requires automatic
                               phase space generation to have been used""")
+
+    if tomo.xp is None or tomo.yp is None:
+        raise expt.CoordinateError('x- and y-coordinates must be provided.')
 
     return phase_space_from_coordinates(tomo.xp[:, reconstr_idx],
                                         tomo.yp[:, reconstr_idx],
@@ -219,15 +224,16 @@ def _make_phase_space(xp: Iterable[float], yp: Iterable[float],
     return libtomo.make_phase_space(xp, yp, weights, nbins)
 
 
-def calc_baseline_ftn(*args):
+def calc_baseline_ftn(waterfall: NPArray, ref_prof: int,
+                      percent: float = 0.05) -> float:
     # warn('This function has moved to '
     #      'longitudinal_tomography.compat.fortran.')
     from longitudinal_tomography.compat.fortran import calc_baseline
-    return calc_baseline(*args)
+    return calc_baseline(waterfall, ref_prof, percent)
 
 
-def density_to_macro(tRange: Iterable[float], ERange: Iterable[float],
-                     density: Iterable[float], n_macro: int,
+def density_to_macro(tRange: Sequence[float], ERange: Sequence[float],
+                     density: NPArray, n_macro: int,
                      threshold: float = 1E-5) -> tuple[FloatArr, FloatArr]:
     """
     Takes a time range, energy range and density function and converts it to
@@ -237,10 +243,10 @@ def density_to_macro(tRange: Iterable[float], ERange: Iterable[float],
 
     Parameters
     ----------
-    t_range : np.ndarray
-        1D array of the center times for each time bin.
-    E_range : np.ndarray
-        1D array of the center energies for each energy bin.
+    tRange : Sequence[float]
+        1D sequence of the center times for each time bin.
+    ERange : Sequence[float]
+        1D sequence of the center energies for each energy bin.
     density : np.ndarray
         2D array of bin weights in phase space.
     n_macro: int

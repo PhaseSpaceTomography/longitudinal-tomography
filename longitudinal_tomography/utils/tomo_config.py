@@ -1,8 +1,16 @@
 from __future__ import annotations
 
 import os
+from typing import TYPE_CHECKING
+
 import numpy as np
 from warnings import warn
+
+if TYPE_CHECKING:
+    from typing import Any
+
+    from numpy.typing import NDArray as NPArray
+    from cupy.typing import NDArray as CPArray
 
 class AppConfig:
     _precision = np.float64
@@ -10,7 +18,7 @@ class AppConfig:
     _active_dict = {}
 
     @classmethod
-    def __update_active_dict(cls, new_dict):
+    def __update_active_dict(cls, new_dict: dict[str, Any]):
         for key in cls._active_dict.keys():
             if key in globals():
                 del globals()[key]
@@ -19,7 +27,7 @@ class AppConfig:
 
 
     @classmethod
-    def get_precision(cls):
+    def get_precision(cls) -> type:
         return cls._precision
 
     @classmethod
@@ -35,7 +43,7 @@ class AppConfig:
             cls.load_modules_and_refresh_kernels(False)
 
     @classmethod
-    def load_modules_and_refresh_kernels(cls, single_prec_flag=False):
+    def load_modules_and_refresh_kernels(cls, single_prec_flag: bool = False):
         cls.compile_kernels() # Check if compilation needed
         gpu_dev = GPUDev.get_gpu_dev()
         if single_prec_flag:
@@ -47,7 +55,7 @@ class AppConfig:
         reconstruct_cuda.refresh_kernels()
 
     @classmethod
-    def is_gpu_enabled(cls):
+    def is_gpu_enabled(cls) -> bool:
         return cls._gpu_enabled
 
     @classmethod
@@ -75,7 +83,7 @@ class AppConfig:
 
 
     @classmethod
-    def use_gpu(cls, gpu_id=0):
+    def use_gpu(cls, gpu_id: int = 0):
         """
         Use the GPU device to perform the calculations
 
@@ -106,7 +114,7 @@ class AppConfig:
         cls._gpu_enabled = True
 
     @classmethod
-    def compile_kernels(cls, force=False):
+    def compile_kernels(cls, force: bool = False):
         """
         Compile CUDA kernels if they have not been compiled yet or if forced.
 
@@ -125,12 +133,12 @@ class GPUDev:
     __instance = None
 
     @classmethod
-    def get_gpu_dev(cls):
+    def get_gpu_dev(cls) -> GPUDev:
         if cls.__instance is None:
             cls.__instance = GPUDev()
         return cls.__instance
 
-    def __init__(self, single_prec = False, _gpu_id=0):
+    def __init__(self, single_prec: bool = False, _gpu_id: int = 0):
         if GPUDev.__instance is not None:
             return
         else:
@@ -185,7 +193,7 @@ class GPUDev:
             for k, v in self.attributes.items():
                 f.write(f"{k}:{v}\n")
 
-def cast(arr):
+def cast(arr: NPArray | CPArray) -> NPArray | CPArray:
     """
     Cast an array (only floats) to a CuPy array if GPU is enabled, otherwise to a NumPy array
 
@@ -197,7 +205,7 @@ def cast(arr):
     """
     return cast_to_gpu(arr) if AppConfig.is_gpu_enabled() else cast_to_cpu(arr)
 
-def cast_to_gpu(arr):
+def cast_to_gpu(arr: NPArray | CPArray) -> CPArray:
     """
     Cast an array (only floats) to GPU
 
@@ -211,7 +219,7 @@ def cast_to_gpu(arr):
     arr = cp.array(arr, dtype=AppConfig.get_precision())
     return arr
 
-def cast_to_cpu(arr):
+def cast_to_cpu(arr: NPArray | CPArray) -> NPArray:
     """
     Cast an array (only floats) to CPU
 

@@ -222,6 +222,7 @@ def get_input_stdin() -> NPArray:
         line_num = len(read)
         ndata_points = PARAMETER_LENGTH
 
+        nframes = None
         while line_num < ndata_points:
             read.append(sys.stdin.readline())
             if line_num == RAW_DATA_FILE_IDX:
@@ -231,6 +232,10 @@ def get_input_stdin() -> NPArray:
                 if line_num == DAT_FILE_LINE_INDEX['framecount']:
                     nframes = int(read[-1])
                 if line_num == DAT_FILE_LINE_INDEX['framelength']:
+                    if nframes is None:
+                        raise expt.InputError(
+                            'Malformed input: no framecount line was found '
+                            'before the framelength line.')
                     nbins = int(read[-1])
                     ndata_points += nframes * nbins
             line_num += 1
@@ -283,12 +288,12 @@ def split_input(read_input: Sequence) -> tuple[list, NPArray]:
                               f'Expected: {ndata}\n'
                               f'Loaded:   {len(read_data)}')
 
-    return read_parameters, read_data
+    return list(read_parameters), read_data
 
 
 def raw_data_to_profiles(waterfall: NPArray, machine: MachineABC,
                          rbn: int, sampling_time: float,
-                         synch_part_x: float = None) -> Profiles:
+                         synch_part_x: float | None = None) -> Profiles:
     """Subtract the baseline from a waterfall, rebin it, and store it
     in a Profiles object. The machine's dtbin and synch_part_x are
     updated by the rebinning."""

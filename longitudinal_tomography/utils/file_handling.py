@@ -12,7 +12,7 @@ files are format version 2, JSON files version 3.0.0.
 from __future__ import annotations
 import json
 import warnings
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, overload
 
 import numpy as np
 import pydantic
@@ -372,12 +372,26 @@ def _to_dat_v2(name: str, value: str | int | float | bool | None) -> str:
         text = '0'
     elif isinstance(value, bool):
         text = str(int(value))
+    elif isinstance(value, str):
+        text = value
     else:
         value = _whole_to_int(name, value)
         if name in parsing.FORTRAN_TO_C_FIELDS:
             value += 1
         text = str(value)
     return text
+
+
+@overload
+def _whole_to_int(name: str, value: int) -> int: ...
+
+
+@overload
+def _whole_to_int(name: str, value: float) -> int | float: ...
+
+
+@overload
+def _whole_to_int(name: str, value: str | None) -> str | None: ...
 
 
 def _whole_to_int(name: str, value: str | int | float | None) \

@@ -78,7 +78,7 @@ def compile_kernels():
                 "The CUDA source compilation failed."
         )
 
-def check_compiled_kernels():
+def check_compiled_kernels() -> bool:
     """
     Check if the compiled CUDA kernels for both double and single precision exist.
 

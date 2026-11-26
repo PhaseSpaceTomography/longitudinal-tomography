@@ -14,7 +14,7 @@ from ..utils import physics
 
 if TYPE_CHECKING:
     from numpy.typing import NDArray as NPArray
-    from .machine import Machine
+    from .machine_base import MachineABC
 
 
 class PhaseSpaceInfo:
@@ -23,12 +23,12 @@ class PhaseSpaceInfo:
 
     Parameters
     ----------
-    machine: Machine
+    machine: MachineABC
         Object containing machine parameters and settings.
 
     Attributes
     ----------
-    machine: Machine
+    machine: MachineABC
         Object containing machine parameters and settings.
     jmin: ndarray
         1D array of integers holding the minimum energy for each phase
@@ -47,12 +47,12 @@ class PhaseSpaceInfo:
         of the reconstructed phase space coordinate system.
     """
 
-    def __init__(self, machine: Machine):
+    def __init__(self, machine: MachineABC):
         self.machine = machine
-        self.jmin = None
-        self.jmax = None
-        self.imin = None
-        self.imax = None
+        self.jmin: NPArray
+        self.jmax: NPArray
+        self.imin: int
+        self.imax: int
         self.dEbin = None
         self.xorigin = None
 
@@ -63,7 +63,7 @@ class PhaseSpaceInfo:
         The area within the limits of i and j will be the phase space
         reconstruction area. This is where the particles will be populated.
         By setting the `full_pp_flag` in the provided
-        :class:`~longitudinal_tomography.tracking.machine.Machine`
+        :class:`~longitudinal_tomography.tracking.machine_base.MachineABC`
         object to True, the reconstruction area will be set to all of the
         phase space image.
 
@@ -193,12 +193,12 @@ class PhaseSpaceInfo:
         jmax[:] = self.machine.nbins
         jmin[:] = np.ceil(2.0 * self.machine.synch_part_y - jmax + 0.5)
 
-        imin = np.int32(0)
-        imax = np.int32(self.machine.nbins)
+        imin = 0
+        imax = self.machine.nbins
         return jmin, jmax, imin, imax
 
     # Finding limits for creating a smaller reconstruction area.
-    def _limits_track_rec_area(self, dEbin) \
+    def _limits_track_rec_area(self, dEbin: float) \
             -> tuple[NPArray, NPArray, int, int]:
         jmax = np.zeros(self.machine.nbins)
         jmin = np.copy(jmax)
@@ -222,7 +222,7 @@ class PhaseSpaceInfo:
     # Function for finding maximum energy (j max) for each bin in the profile.
     # The assumption mad in the program is that jmin and jmax are mirrored.
     def _find_max_binned_energy(self, phases: NPArray, turn: int,
-                                dEbin: float):
+                                dEbin: float) -> NPArray:
 
         energy = 0.0
         jmax_low = np.zeros(self.machine.nbins + 1)
@@ -267,6 +267,7 @@ class PhaseSpaceInfo:
         for i in range(0, self.machine.nbins):
             if jmax[i] - jmin[i] >= 0:
                 return i
+        raise EnergyBinningError('No bin with jmax - jmin >= 0 was found.')
 
     # Finding index for maximum phase for profile
     def _find_max_binned_phase(
@@ -274,6 +275,7 @@ class PhaseSpaceInfo:
         for i in range(self.machine.nbins - 1, 0, -1):
             if jmax[i] - jmin[i] >= 0:
                 return i
+        raise EnergyBinningError('No bin with jmax - jmin >= 0 was found.')
 
     # Adjustment of limits in relation to
     # 	specified input min/max index and found min/max in profile.
@@ -302,6 +304,10 @@ class PhaseSpaceInfo:
 
     # Returns an array of phases for a given turn
     def _calculate_phases(self, turn: int) -> NPArray:
+        if self.xorigin is None:
+            raise EnergyBinningError(
+                'xorigin must be calculated in order to find phases.')
+
         indarr = np.arange(self.machine.nbins + 1)
         phases = ((self.xorigin + indarr)
                   * self.machine.dtbin
@@ -313,6 +319,8 @@ class PhaseSpaceInfo:
     def _trajectoryheight(self, phi: NPArray, phi_known: float,
                           delta_e_known: float, turn: int) -> float:
         machine = self.machine
+        if machine.phi12 is None:
+            raise ValueError('phi12 has not been set.')
         if isinstance(machine.phi12, np.ndarray):
             phi12 = machine.phi12[turn]
         else:
@@ -363,8 +371,8 @@ class PhaseSpaceInfo:
                                   self.machine.nbins,
                                   EnergyLimitsError,
                                   f'jmin and jmax out of bounds ')
-        asrt.assert_equal(self.jmin.shape, 'jmin',
-                          self.jmax.shape, ArrayLengthError,
+        asrt.assert_equal(self.jmin.shape[0], 'jmin',
+                          self.jmax.shape[0], ArrayLengthError,
                           'jmin and jmax should have the same shape')
         self._assert_jlimits_ok(self.jmin, self.jmax)
 

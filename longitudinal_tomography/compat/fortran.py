@@ -22,7 +22,7 @@ from .. import assertions as asrt, exceptions as expt
 if TYPE_CHECKING:
     from numpy.typing import NDArray as NPArray
 
-    from ..tracking.machine import Machine
+    from ..tracking.machine_base import MachineABC
     from ..tracking.particles import Particles
 
 log = logging.getLogger(__name__)
@@ -104,14 +104,14 @@ def save_phase_space(image: NPArray, recprof: int, output_path: str):
 #                          PLOT INFO                              #
 # --------------------------------------------------------------- #
 
-def write_plotinfo(machine: Machine, particles: Particles,
+def write_plotinfo(machine: MachineABC, particles: Particles,
                    profile_charge: float) -> str:
     """Creates string of plot info needed for the original output
     for the tomography program.
 
     Parameters
     ----------
-    machine: Machine
+    machine: MachineABC
         Object containing machine parameters.
     particles: Particles
         Object containing particle distribution and information about
@@ -138,9 +138,9 @@ def write_plotinfo(machine: Machine, particles: Particles,
             break
 
     if fit_performed:
-        bunchlimit_low = machine.bunchlimit_low
-        bunchlimit_up = machine.bunchlimit_up
-        fitted_synch_part_x = machine.fitted_synch_part_x
+        bunchlimit_low = getattr(machine, 'bunchlimit_low')
+        bunchlimit_up = getattr(machine, 'bunchlimit_up')
+        fitted_synch_part_x = getattr(machine, 'fitted_synch_part_x')
     else:
         bunchlimit_low = 0.0
         bunchlimit_up = 0.0

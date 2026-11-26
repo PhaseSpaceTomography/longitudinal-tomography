@@ -14,9 +14,10 @@ from ..utils import physics
 
 if TYPE_CHECKING:
     from typing import Callable
-    from collections.abc import Sequence
 
-    from numpy.typing import NDArray as NPArray
+    from ..tracking.machine_base import MachineABC
+
+    from numpy.typing import NDArray as NPArray, ArrayLike
 
 log = logging.getLogger(__name__)
 
@@ -79,8 +80,8 @@ class Profiles:
         Maximum number of bins to cover an integer number of rf periods.
     """
 
-    def __init__(self, machine, sampling_time, waterfall,
-                 profile_charge=None):
+    def __init__(self, machine: MachineABC, sampling_time: float,
+                 waterfall: NPArray, profile_charge: float | None = None):
         self.machine = machine
         self.sampling_time = sampling_time
 
@@ -127,7 +128,7 @@ class Profiles:
         return self._waterfall
 
     @waterfall.setter
-    def waterfall(self, new_waterfall):
+    def waterfall(self, new_waterfall: NPArray):
         log.info('Loading waterfall...')
 
         if not hasattr(new_waterfall, '__iter__'):
@@ -161,8 +162,8 @@ class Profiles:
                                / (constants.e
                                   * self.machine.pickup_sensitivity))
 
-    def calc_self_fields(self, filtered_profiles: NPArray = None,
-                         in_filter: Callable = None):
+    def calc_self_fields(self, filtered_profiles: NPArray | None = None,
+                         in_filter: Callable | None = None):
         """Calculate self-fields based on filtered profiles.
         If filtered profiles are not provided by the user,
         standard filter (savitzky-golay smoothing filter) is used.
@@ -224,7 +225,7 @@ class Profiles:
         log.info('Self fields were calculated.')
 
     # Checks the filtered profiles
-    def _check_manual_filtered_profs(self, fprofs: Sequence) -> NPArray:
+    def _check_manual_filtered_profs(self, fprofs: ArrayLike) -> NPArray:
         if not hasattr(fprofs, '__iter__'):
             err_msg = 'Filtered profiles should be iterable.'
             raise expt.FilteredProfilesError(err_msg)
@@ -241,7 +242,7 @@ class Profiles:
     # Calculate the number of bins in the first
     # integer number of rf periods, larger than the image width.
     def _find_wrap_length(self) -> tuple[float, int]:
-        if self.machine.bdot > 0.0:
+        if np.any(self.machine.bdot > 0.0):
             last_turn_index = ((self.machine.nprofiles - 1)
                                * self.machine.dturns - 1)
             drad_bin = (self.machine.h_num
@@ -263,16 +264,28 @@ class Profiles:
 
     # Calculate self-field voltages
     def _calculate_self(self) -> NPArray:
+        if self.profile_charge is None:
+            err_msg = 'Profile charge must be calculated before ' \
+                      'calculating the self-fields'
+            raise expt.ProfileChargeNotCalculated(err_msg)
+        if self.dsprofiles is None or self.wrap_length is None:
+            err_msg = 'Profiles must be filtered before ' \
+                      'calculating the self-fields'
+            raise expt.FilteredProfilesError(err_msg)
+
+        profile_charge = self.profile_charge
+        dsprofiles = self.dsprofiles
+        wrap_length = self.wrap_length
         sfc = physics.calc_self_field_coeffs(self.machine)
         vself = np.zeros((self.machine.nprofiles - 1,
-                          self.wrap_length + 1),
+                          wrap_length + 1),
                          dtype=float)
         for i in range(self.machine.nprofiles - 1):
-            vself[i, :self.machine.nbins] = (0.5 * self.profile_charge
+            vself[i, :self.machine.nbins] = (0.5 * profile_charge
                                              * (sfc[i]
-                                                * self.dsprofiles[
+                                                * dsprofiles[
                                                   i, :self.machine.nbins]
                                                 + sfc[i + 1]
-                                                * self.dsprofiles[
+                                                * dsprofiles[
                                                   i + 1, :self.machine.nbins]))
         return vself

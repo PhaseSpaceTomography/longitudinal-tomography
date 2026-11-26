@@ -116,14 +116,14 @@ def kick_and_drift(xp: NPArray, yp: NPArray,
                    denergy: NPArray, dphi: NPArray,
                    rfv1: NPArray, rfv2: NPArray, rec_prof: int,
                    nturns: int, nparts: int,
-                   phi0: NPArray = None,
-                   deltaE0: NPArray = None,
-                   omega_rev0: NPArray = None,
-                   drift_coef: NPArray = None,
-                   phi12: float = None,
-                   h_ratio: float = None,
-                   dturns: int = None,
-                   machine: Machine = None,
+                   phi0: NPArray | None = None,
+                   deltaE0: NPArray | None = None,
+                   omega_rev0: NPArray | None = None,
+                   drift_coef: NPArray | None = None,
+                   phi12: float | None = None,
+                   h_ratio: float | None = None,
+                   dturns: int | None = None,
+                   machine: Machine | None = None,
                    ftn_out: bool = False) -> tuple[NPArray, NPArray]:
     """Wrapper for full kick and drift algorithm written in C++.
 
@@ -293,7 +293,8 @@ def project(recreated: NPArray, flat_points: NPArray,
 
 
 def reconstruct(xp: NPArray, waterfall: NPArray, niter: int, nbins: int,
-                npart: int, nprof: int, verbose: bool):
+                npart: int, nprof: int,
+                verbose: bool) -> tuple[NPArray, NPArray, NPArray]:
     """Wrapper for full reconstruction in C++.
     Used in the :mod:`~longitudinal_tomography.tomography.tomography` module.
 

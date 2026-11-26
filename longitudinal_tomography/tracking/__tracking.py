@@ -74,7 +74,7 @@ class ParticleTracker:
         self._vself = None
 
     @property
-    def self_field_flag(self):
+    def self_field_flag(self) -> bool:
         """self_field_flag defined as @property
 
         Flag can be set to true by calling :func:`enable_self_fields`.
@@ -88,7 +88,7 @@ class ParticleTracker:
         return self._self_field_flag
 
     @property
-    def fortran_flag(self):
+    def fortran_flag(self) -> bool:
         """self_field_flag defined as @property
 
         Flag can be set to true by calling :func:`enable_fortran_output`.

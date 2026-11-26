@@ -66,12 +66,14 @@ class Tomography(TomographyABC):
         of the reconstruction process.
     """
 
-    def __init__(self, waterfall: NPArray, x_coords: NPArray = None,
-                 y_coords: NPArray = None):
+    def __init__(self, waterfall: NPArray, x_coords: NPArray | None = None,
+                 y_coords: NPArray | None = None):
         super().__init__(waterfall, x_coords, y_coords)
 
 
-    def run_hybrid(self, centers, cuts, niter=20, verbose=False):
+    def run_hybrid(self, centers: Sequence[float],
+                   cuts: Sequence[Sequence[int]], niter: int = 20,
+                   verbose: bool = False):
         """Function to perform tomographic reconstruction, implemented
         as a hybrid between C++ and Python.
 
@@ -107,7 +109,7 @@ class Tomography(TomographyABC):
         """
         log.warning('TomographyCpp.run_hybrid() '
                     'may be removed in future updates!')
-        if self.xp is None:
+        if self.xp is None or self.nparts is None:
             raise expt.CoordinateError(
                 'x-coordinates has value None, and must be provided')
 
@@ -210,7 +212,8 @@ class Tomography(TomographyABC):
 
 
 
-    def _discrepancy_multi(self, diff_waterfall, cuts):
+    def _discrepancy_multi(self, diff_waterfall: NPArray,
+                           cuts: Sequence[Sequence[int]]) -> list[float]:
 
         allDiffs = []
         for c in cuts:
@@ -238,7 +241,7 @@ class Tomography(TomographyABC):
     def run(self, centers: Sequence[int], cutleft: Sequence[int],
             cutright: Sequence[int],
             niter: int = 20, verbose: bool = False,
-            callback: Callable = None) -> NPArray:
+            callback: Callable[[int, int], None] | None = None):
         """Function to perform tomographic reconstruction.
 
         Performs the full reconstruction using C++.
@@ -273,7 +276,7 @@ class Tomography(TomographyABC):
         CoordinateError: Exception
             X-coordinates is None
         """
-        if self.xp is None:
+        if self.xp is None or self.nparts is None:
             raise expt.CoordinateError(
                 'x-coordinates has value None, and must be provided')
 

@@ -22,16 +22,16 @@ from typing import TYPE_CHECKING
 from .. import exceptions as exc
 
 if TYPE_CHECKING:
-    from typing import Iterable
+    from typing import Sequence
     from numpy import float64, int32
-    from numpy.typing import NDArray as NPArray
-    from ..tracking.machine_base import MachineABC
+    from numpy.typing import ArrayLike, NDArray as NPArray
+    from ..tracking.machine import Machine
 
     FloatArr = NPArray[float64]
     IntArray = NPArray[int32]
 
 
-def foot_tangent_fit_dq(x: Iterable[float], y: Iterable[float],
+def foot_tangent_fit_dq(x: Sequence[float], y: NPArray,
                         t_rf: float, apply_filter: bool=True)\
                                                         -> tuple[float, float]:
     """
@@ -39,9 +39,9 @@ def foot_tangent_fit_dq(x: Iterable[float], y: Iterable[float],
 
     Parameters
     ----------
-    x : Iterable[float]
+    x : Sequence[float]
         The x-coordinates of the profile.
-    y : Iterable[float]
+    y : np.ndarray
         The y-coordinates of the profile.
     t_rf : float
         The RF period.
@@ -89,19 +89,19 @@ def foot_tangent_fit_dq(x: Iterable[float], y: Iterable[float],
 
     # Obvious checks, but just to be sure...
     if (0 <= (x_max - x_min) < t_rf):
-        return [x_min, x_max]
+        return (x_min, x_max)
     else:
         raise exc.InvalidProfileError("The computed x-intercepts go beyond"
                                       +" one RF period")
 
 
-def foot_tangent_fit(y: Iterable[float], dx: float = 1) -> tuple[float, float]:
+def foot_tangent_fit(y: NPArray, dx: float = 1) -> tuple[float, float]:
     """
     Compute the foot tangent fit
 
     Parameters
     ----------
-    y : Iterable[float]
+    y : np.ndarray
         The bunch profile to be fitted.
     dx : float, optional
         The bin width of the profile. The default is 1.
@@ -132,7 +132,7 @@ def foot_tangent_fit(y: Iterable[float], dx: float = 1) -> tuple[float, float]:
 
 
 # TODO: What's this for?
-def foot_tangent_fit_density(y: Iterable[float], x: Iterable[float],
+def foot_tangent_fit_density(y: Sequence[float], x: Sequence[float],
                              level: float = 0.15) -> float:
 
     if not (0 < level < 1):
@@ -156,7 +156,7 @@ def foot_tangent_fit_density(y: Iterable[float], x: Iterable[float],
     return foot_density
 
 
-def _urf_length_at_level(phi_array: Iterable[float], urf: Iterable[float],
+def _urf_length_at_level(phi_array: NPArray, urf: NPArray,
                          phi_0: float, urf_level: float)\
                                                  -> tuple[float, float, float]:
 
@@ -172,8 +172,8 @@ def _urf_length_at_level(phi_array: Iterable[float], urf: Iterable[float],
 
 
 def _residue_urf_length(urf_level: float,
-                        phi_target: float, phi_array: float,
-                        urf: float, phi_0: float) -> float:
+                        phi_target: float, phi_array: NPArray,
+                        urf: NPArray, phi_0: float) -> float:
 
     phi_tot = _urf_length_at_level(phi_array, urf, phi_0, urf_level)[0]
     residue = (phi_tot - phi_target)**2.
@@ -181,15 +181,15 @@ def _residue_urf_length(urf_level: float,
     return residue
 
 
-def matched_area_calc(tomomachine: MachineABC, bunch_length: float,
-                      idx_frame: int=None) -> float:
+def matched_area_calc(tomomachine: Machine, bunch_length: float,
+                      idx_frame: int | None=None) -> float:
     """
     Compute the matched area for a given bunch length at the specified
     profile number.
 
     Parameters
     ----------
-    tomomachine : MachineABC
+    tomomachine : Machine
         The machine object used for the reconstruction.
     bunch_length : float
         #TODO: Confirm length unit
@@ -253,8 +253,8 @@ def matched_area_calc(tomomachine: MachineABC, bunch_length: float,
     return matched_area
 
 
-def _cumulative_density_calc(tomo_image: Iterable[float], dt: float,
-                             dE: float) -> tuple[NPArray]:
+def _cumulative_density_calc(tomo_image: NPArray, dt: float,
+                             dE: float) -> tuple[NPArray, NPArray]:
 
     cumulative_density = np.cumsum(-np.sort(-tomo_image.flatten()))
     cumulative_density_x_array = np.arange(len(cumulative_density)) * dt * dE
@@ -262,7 +262,7 @@ def _cumulative_density_calc(tomo_image: Iterable[float], dt: float,
     return cumulative_density, cumulative_density_x_array
 
 
-def emittance_density_calc(tomo_image: Iterable[float], dt: float,
+def emittance_density_calc(tomo_image: ArrayLike, dt: float,
                            dE: float, density_target: float=0.9) -> float:
     """
     Compute the emittance that contains a specified fraction of the beam
@@ -270,7 +270,7 @@ def emittance_density_calc(tomo_image: Iterable[float], dt: float,
 
     Parameters
     ----------
-    tomo_image : Iterable[float]
+    tomo_image : np.ndarray
         The 2-array defining the phase space distribution.
     # TODO: Confirm units
     dt : float
@@ -296,7 +296,8 @@ def emittance_density_calc(tomo_image: Iterable[float], dt: float,
         raise ValueError("density_target must be between 0 and 1")
 
     cumulative_density, cumulative_density_x_array = _cumulative_density_calc(
-                                                            tomo_image, dt, dE)
+                                                    np.asarray(tomo_image),
+                                                    dt, dE)
 
     emittance = np.interp(density_target, cumulative_density,
                           cumulative_density_x_array)
@@ -304,14 +305,14 @@ def emittance_density_calc(tomo_image: Iterable[float], dt: float,
     return emittance
 
 
-def rms_params(tomo_image: Iterable[float], dt: float, dE: float)\
-                                   -> tuple[float, float, float, float, float]:
+def rms_params(tomo_image: NPArray, dt: float, dE: float)\
+        -> tuple[FloatArr, FloatArr, FloatArr, FloatArr, FloatArr]:
     """
     Compute the RMS emittance, mean dt, RMS dt, mean dE and RMS dE
 
     Parameters
     ----------
-    tomo_image : Iterable[float]
+    tomo_image : np.ndarray
         The 2-array containing the phase space distribution.
     # TODO: Confirm units
     dt : float
@@ -346,22 +347,23 @@ def rms_params(tomo_image: Iterable[float], dt: float, dE: float)\
     return rmsemittance, mean_dt, sigma_dt, mean_dE, sigma_dE
 
 
-def density_vs_emittance(tomomachine: MachineABC, tomo_image: Iterable[float],
-                         time_array: Iterable[float], dE_array: Iterable[float],
-                         n_points_amplitude: int=100, idx_frame: int=None)\
-                                   -> tuple[float, float, float, float, float]:
+def density_vs_emittance(tomomachine: Machine, tomo_image: NPArray,
+                         time_array: NPArray, dE_array: NPArray,
+                         n_points_amplitude: int=100,
+                         idx_frame: int | None=None)\
+        -> tuple[FloatArr, FloatArr, FloatArr, FloatArr, FloatArr]:
     """
     TODO: Good description?
 
     Parameters
     ----------
-    tomomachine : MachineABC
+    tomomachine : Machine
         The machine object used for the reconstruction.
-    tomo_image : Iterable[float]
+    tomo_image : np.ndarray
         The 2-array defining the phase space distribution.
-    time_array : Iterable[float]
+    time_array : np.ndarray
         The time axis of the phase space.
-    dE_array : Iterable[float]
+    dE_array : np.ndarray
         The energy axis of the phase space.
     n_points_amplitude : int, optional
         TODO: DESCRIPTION. The default is 100.
@@ -492,28 +494,29 @@ def density_vs_emittance(tomomachine: MachineABC, tomo_image: Iterable[float],
             local_density_max_final, summed_density_final)
 
 
-def tomo_weight_clipping(tomomachine: MachineABC, time_array: Iterable[float],
-                         dE_array: Iterable[float], map_tomo_x: Iterable[float],
-                         map_tomo_y: Iterable[float],
-                         weight_tomo: Iterable[float], emittance_target: float,
-                         n_points_amplitude: int=100, idx_frame: int=None)\
+def tomo_weight_clipping(tomomachine: Machine, time_array: NPArray,
+                         dE_array: NPArray, map_tomo_x: NPArray,
+                         map_tomo_y: NPArray,
+                         weight_tomo: Sequence[float], emittance_target: float,
+                         n_points_amplitude: int=100,
+                         idx_frame: int | None=None)\
                                         -> tuple[FloatArr, FloatArr, IntArray]:
     """
 
 
     Parameters
     ----------
-    tomomachine : MachineABC
+    tomomachine : Machine
         The machine object used for the reconstruction.
-    time_array : Iterable[float]
+    time_array : np.ndarray
         The time axis of the phase space.
-    dE_array : Iterable[float]
+    dE_array : np.ndarray
         The energy axis of the phase space.
-    map_tomo_x : Iterable[float]
+    map_tomo_x : np.ndarray
         TODO: DESCRIPTION.
-    map_tomo_y : Iterable[float]
+    map_tomo_y : np.ndarray
         TODO: DESCRIPTION.
-    weight_tomo : Iterable[float]
+    weight_tomo : Sequence[float]
         TODO: DESCRIPTION.
     emittance_target : float
         TODO: DESCRIPTION.
@@ -555,6 +558,9 @@ def tomo_weight_clipping(tomomachine: MachineABC, time_array: Iterable[float],
     dt_res = time_array[1] - time_array[0]
     dE_res = dE_array[1] - dE_array[0]
 
+    target_reached = False
+    dE_height_array = np.zeros_like(phi_array_matched)
+    emittance_density = 0.0
     for amplitude in amplitude_array:
 
         phi_left = _urf_length_at_level(phi_array, urf, phi_0, amplitude)[-1]
@@ -578,7 +584,13 @@ def tomo_weight_clipping(tomomachine: MachineABC, time_array: Iterable[float],
                                                - phi_array_matched[0]))
 
         if emittance_density >= emittance_target:
+            target_reached = True
             break
+
+    if not target_reached:
+        raise exc.ArgumentError(
+            f'Emittance target of {emittance_target} was never reached; '
+            f'the largest amplitude gives {emittance_density:.4g}.')
 
     idx_minmax = np.array([], dtype=int)
 
@@ -615,9 +627,8 @@ def tomo_weight_clipping(tomomachine: MachineABC, time_array: Iterable[float],
             idx_minmax = np.append(idx_minmax, idx_max)
 
         elif len(idx_in) == 1:
-            idx_minmax.append(np.where(map_tomo_y
-                                       == np.max(map_tomo_y[idx_in,
-                                                            idx_frame]))[0][0])
+            idx_minmax = np.append(idx_minmax, np.where(
+                map_tomo_y == np.max(map_tomo_y[idx_in, idx_frame]))[0][0])
 
     new_weight_tomo = (new_weight_tomo
                        / np.sum(new_weight_tomo)
