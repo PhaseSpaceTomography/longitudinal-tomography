@@ -558,6 +558,9 @@ def tomo_weight_clipping(tomomachine: Machine, time_array: NPArray,
     dt_res = time_array[1] - time_array[0]
     dE_res = dE_array[1] - dE_array[0]
 
+    target_reached = False
+    dE_height_array = np.zeros_like(phi_array_matched)
+    emittance_density = 0.0
     for amplitude in amplitude_array:
 
         phi_left = _urf_length_at_level(phi_array, urf, phi_0, amplitude)[-1]
@@ -581,7 +584,13 @@ def tomo_weight_clipping(tomomachine: Machine, time_array: NPArray,
                                                - phi_array_matched[0]))
 
         if emittance_density >= emittance_target:
+            target_reached = True
             break
+
+    if not target_reached:
+        raise exc.ArgumentError(
+            f'Emittance target of {emittance_target} was never reached; '
+            f'the largest amplitude gives {emittance_density:.4g}.')
 
     idx_minmax = np.array([], dtype=int)
 

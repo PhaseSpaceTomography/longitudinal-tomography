@@ -17,6 +17,7 @@ from scipy import optimize
 from ..utils import physics
 from .profiles import Profiles
 from .. import assertions as asrt
+from .. import exceptions as expt
 from ..tracking.machine_base import MachineABC
 
 if TYPE_CHECKING:
@@ -369,6 +370,8 @@ def _calc_tangentbins(ref_profile: NPArray, nbins: int,
                       threshold_coeff: float = 0.15) -> tuple[int, int]:
     threshold = threshold_coeff * np.max(ref_profile)
     maxbin = np.argmax(ref_profile)
+    tangent_bin_low = 0
+    tangent_bin_up = nbins
     for ibin in range(maxbin, 0, -1):
         if ref_profile[ibin] < threshold:
             tangent_bin_low = ibin + 1
@@ -377,6 +380,11 @@ def _calc_tangentbins(ref_profile: NPArray, nbins: int,
         if ref_profile[ibin] < threshold:
             tangent_bin_up = ibin - 1
             break
+
+    if tangent_bin_low == 0 or tangent_bin_up == nbins:
+        raise expt.InvalidProfileError(
+            'Profile never falls below the threshold; '
+            'no tangent bins found.')
 
     return tangent_bin_up, tangent_bin_low
 
